@@ -7,6 +7,7 @@
 // ─────────────────────────────────────────────────────────
 */
 
+import '@abdsynths/shared/styles/components/unit-kit.css';
 import './style.css';
 import { AxionikNavbar } from './ui/Navbar.js';
 import { BankDrawer } from './ui/BankDrawer.js';

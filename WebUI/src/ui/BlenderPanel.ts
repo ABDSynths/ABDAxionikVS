@@ -5,11 +5,11 @@
  * 100% tokenized with @abdsynths/shared design tokens and Knob components.
  */
 
+import { UnitBindingScope } from '@abdsynths/shared/components/unit-kit';
 import { WebBridge } from '../bridge/WebBridge.js';
 import { ParamIdx } from '../constants/paramIndices.js';
-import { Knob } from '@abdsynths/shared/components';
-import { gestureFor } from './paramGesture.js';
 import { BLENDER_ALGORITHMS } from './BlenderDrawer.js';
+import { mountAxionikKnob } from './axionikUnitKit.js';
 
 export interface BlenderPanelOptions {
   onEdit?: () => void;
@@ -25,20 +25,13 @@ export class BlenderPanel {
   private options: BlenderPanelOptions;
   private rootEl: HTMLElement | null = null;
 
-  // Knobs
-  private lfoDepthKnob: Knob | null = null;
-  private adsr1DepthKnob: Knob | null = null;
-  private adsr2DepthKnob: Knob | null = null;
-  private fourL4TDepthKnob: Knob | null = null;
+  private scope = new UnitBindingScope();
+  private valEls = new Map<number, HTMLElement>();
 
   // Elements
   private curAlgoIdx: number = 0;
   private amountSlider: HTMLInputElement | null = null;
   private amountDisplay: HTMLElement | null = null;
-  private lfoValEl: HTMLElement | null = null;
-  private adsr1ValEl: HTMLElement | null = null;
-  private adsr2ValEl: HTMLElement | null = null;
-  private fourL4TValEl: HTMLElement | null = null;
 
   constructor(container: HTMLElement, options: BlenderPanelOptions = {}) {
     this.container = container;
@@ -140,10 +133,6 @@ export class BlenderPanel {
     // Cache elements
     this.amountSlider = this.rootEl.querySelector('#blender-crossfade-slider');
     this.amountDisplay = this.rootEl.querySelector('#blender-amount-display');
-    this.lfoValEl = this.rootEl.querySelector('#blender-val-lfo');
-    this.adsr1ValEl = this.rootEl.querySelector('#blender-val-adsr1');
-    this.adsr2ValEl = this.rootEl.querySelector('#blender-val-adsr2');
-    this.fourL4TValEl = this.rootEl.querySelector('#blender-val-4l4t');
 
     // Attach listeners
     this.rootEl.querySelector('#btn-edit-blender-panel')?.addEventListener('click', () => {
@@ -167,73 +156,29 @@ export class BlenderPanel {
       if (this.amountDisplay) this.amountDisplay.textContent = val > 0 ? `+${val}` : String(val);
     });
 
-    // Init Knobs
+    // Init Knobs via UnitKit
     this.initKnobs(initLfo, initAdsr1, initAdsr2, init4L4T);
   }
 
   private initKnobs(initLfo: number, initAdsr1: number, initAdsr2: number, init4L4T: number): void {
-    // 1. LFO Depth
-    const lfoMount = this.rootEl?.querySelector('#blender-knob-lfo') as HTMLElement | null;
-    if (lfoMount) {
-      this.lfoDepthKnob = new Knob(lfoMount, {
-        size: 38,
-        value: initLfo / 127.0,
-        label: 'LFO',
-        ...gestureFor(ParamIdx.BlenderLfoDepth),
-        onChange: (normVal: number) => {
-          const val = Math.round(normVal * 127.0);
-          WebBridge.setParam(ParamIdx.BlenderLfoDepth, val);
-          if (this.lfoValEl) this.lfoValEl.textContent = String(val);
-        },
-      });
-    }
-
-    // 2. ADSR 1 Depth
-    const adsr1Mount = this.rootEl?.querySelector('#blender-knob-adsr1') as HTMLElement | null;
-    if (adsr1Mount) {
-      this.adsr1DepthKnob = new Knob(adsr1Mount, {
-        size: 38,
-        value: initAdsr1 / 127.0,
-        label: 'ADSR1',
-        ...gestureFor(ParamIdx.BlenderFreeADSR1Depth),
-        onChange: (normVal: number) => {
-          const val = Math.round(normVal * 127.0);
-          WebBridge.setParam(ParamIdx.BlenderFreeADSR1Depth, val);
-          if (this.adsr1ValEl) this.adsr1ValEl.textContent = String(val);
-        },
-      });
-    }
-
-    // 3. ADSR 2 Depth
-    const adsr2Mount = this.rootEl?.querySelector('#blender-knob-adsr2') as HTMLElement | null;
-    if (adsr2Mount) {
-      this.adsr2DepthKnob = new Knob(adsr2Mount, {
-        size: 38,
-        value: initAdsr2 / 127.0,
-        label: 'ADSR2',
-        ...gestureFor(ParamIdx.BlenderFreeADSR2Depth),
-        onChange: (normVal: number) => {
-          const val = Math.round(normVal * 127.0);
-          WebBridge.setParam(ParamIdx.BlenderFreeADSR2Depth, val);
-          if (this.adsr2ValEl) this.adsr2ValEl.textContent = String(val);
-        },
-      });
-    }
-
-    // 4. 4L4T Depth
-    const fourL4TMount = this.rootEl?.querySelector('#blender-knob-4l4t') as HTMLElement | null;
-    if (fourL4TMount) {
-      this.fourL4TDepthKnob = new Knob(fourL4TMount, {
-        size: 38,
-        value: init4L4T / 127.0,
-        label: '4L4T',
-        ...gestureFor(ParamIdx.BlenderFree4L4TDepth),
-        onChange: (normVal: number) => {
-          const val = Math.round(normVal * 127.0);
-          WebBridge.setParam(ParamIdx.BlenderFree4L4TDepth, val);
-          if (this.fourL4TValEl) this.fourL4TValEl.textContent = String(val);
-        },
-      });
+    const defs: Array<[string, string, number, number]> = [
+      ['#blender-knob-lfo', '#blender-val-lfo', ParamIdx.BlenderLfoDepth, initLfo],
+      ['#blender-knob-adsr1', '#blender-val-adsr1', ParamIdx.BlenderFreeADSR1Depth, initAdsr1],
+      ['#blender-knob-adsr2', '#blender-val-adsr2', ParamIdx.BlenderFreeADSR2Depth, initAdsr2],
+      ['#blender-knob-4l4t', '#blender-val-4l4t', ParamIdx.BlenderFree4L4TDepth, init4L4T],
+    ];
+    for (const [mountSel, valSel, paramIdx, initVal] of defs) {
+      const mount = this.rootEl?.querySelector(mountSel) as HTMLElement | null;
+      const valEl = this.rootEl?.querySelector(valSel) as HTMLElement | null;
+      if (valEl) this.valEls.set(paramIdx, valEl);
+      if (!mount) continue;
+      mountAxionikKnob(
+        mount,
+        this.scope,
+        paramIdx,
+        { label: '', min: 0, max: 127, intStep: true, defaultValue: initVal },
+        { showValue: false, onParamInput: (_k: string, wire: number) => { if (valEl) valEl.textContent = String(Math.round(wire)); } },
+      );
     }
   }
 
@@ -265,25 +210,10 @@ export class BlenderPanel {
       if (this.amountDisplay) this.amountDisplay.textContent = rounded > 0 ? `+${rounded}` : String(rounded);
       return;
     }
-    if (idx === ParamIdx.BlenderLfoDepth) {
-      this.lfoDepthKnob?.setValue(val / 127.0, false);
-      if (this.lfoValEl) this.lfoValEl.textContent = String(Math.round(val));
-      return;
-    }
-    if (idx === ParamIdx.BlenderFreeADSR1Depth) {
-      this.adsr1DepthKnob?.setValue(val / 127.0, false);
-      if (this.adsr1ValEl) this.adsr1ValEl.textContent = String(Math.round(val));
-      return;
-    }
-    if (idx === ParamIdx.BlenderFreeADSR2Depth) {
-      this.adsr2DepthKnob?.setValue(val / 127.0, false);
-      if (this.adsr2ValEl) this.adsr2ValEl.textContent = String(Math.round(val));
-      return;
-    }
-    if (idx === ParamIdx.BlenderFree4L4TDepth) {
-      this.fourL4TDepthKnob?.setValue(val / 127.0, false);
-      if (this.fourL4TValEl) this.fourL4TValEl.textContent = String(Math.round(val));
-      return;
+    if (this.valEls.has(idx)) {
+      this.scope.setParamVisual(String(idx), val);
+      const vEl = this.valEls.get(idx);
+      if (vEl) vEl.textContent = String(Math.round(val));
     }
   }
 
@@ -298,13 +228,8 @@ export class BlenderPanel {
   }
 
   public destroy(): void {
-    this.lfoDepthKnob?.destroy();
-    this.adsr1DepthKnob?.destroy();
-    this.adsr2DepthKnob?.destroy();
-    this.fourL4TDepthKnob?.destroy();
-    if (this.rootEl && this.rootEl.parentNode) {
-      this.rootEl.parentNode.removeChild(this.rootEl);
-    }
+    this.scope.destroy();
+    this.rootEl?.remove();
     this.rootEl = null;
   }
 }

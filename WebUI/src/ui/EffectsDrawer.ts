@@ -14,9 +14,8 @@ import { ICONS } from './icons.js';
 import { WebBridge } from '../bridge/WebBridge.js';
 import { ParamIdx } from '../constants/paramIndices.js';
 import { pillSelectorHtml, bindPillSelector } from '@abdsynths/shared/components/pillSelector.js';
-import { Knob } from '@abdsynths/shared/components';
-import { gestureFor } from './paramGesture.js';
 import { MultiStageShaperPad } from './MultiStageShaperPad.js';
+import { mountAxionikKnob } from './axionikUnitKit.js';
 
 export const REVERB_ROOMS = [
   { id: 0, name: 'Small Room' },
@@ -421,27 +420,24 @@ export class EffectsDrawer {
       const mount = container.querySelector(`#${mountId}`);
       if (!mount) return;
       (mount as HTMLElement).setAttribute('data-param-index', String(paramId));
-      const range = max - min;
-      const normInit = range > 0 ? (initVal - min) / range : 0;
       const valEl = container.querySelector(`#${valId}`);
       const titleEl = container.querySelector(`[data-knob-title-for="${mountId}"]`);
-      if (titleEl) {
-        titleEl.textContent = label;
-      }
+      if (titleEl) titleEl.textContent = label;
 
-      new Knob(mount as HTMLElement, {
-        size: 38,
-        label,
-        value: normInit,
-        bipolar: isBipolar,
-        ...gestureFor(paramId),
-        onChange: (normVal: number) => {
-          const actualVal = Math.round(min + normVal * range);
-          WebBridge.setParam(paramId, actualVal);
-          if (valEl) valEl.textContent = `${actualVal}${unit ? ' ' + unit : ''}`;
-          onAfterChange?.(actualVal);
+      mountAxionikKnob(
+        mount as HTMLElement,
+        null,
+        paramId,
+        { label: '', min, max, intStep: true, defaultValue: initVal, bipolar: isBipolar },
+        {
+          showValue: false,
+          onParamInput: (_k: string, actualVal: number) => {
+            const rounded = Math.round(actualVal);
+            if (valEl) valEl.textContent = `${rounded}${unit ? ' ' + unit : ''}`;
+            onAfterChange?.(rounded);
+          },
         },
-      });
+      );
     };
 
     const initMfxKnob = (
