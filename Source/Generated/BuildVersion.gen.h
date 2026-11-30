@@ -3,8 +3,8 @@
 
 namespace abd::axionik {
     inline constexpr const char* kVersionString = "1.0.0";
-    inline constexpr const char* kBuildNumber = "2026.11.12.1833";
-    inline constexpr const char* kBuildTimestamp = "2026-11-12T17:33:32.020Z";
+    inline constexpr const char* kBuildNumber = "2026.11.25.1445";
+    inline constexpr const char* kBuildTimestamp = "2026-11-25T13:45:05.808Z";
     inline constexpr const char* kProductName = "ABDAxionikVS";
     inline constexpr const char* kManufacturer = "ABDSynths";
 }

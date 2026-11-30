@@ -1,11 +1,11 @@
 {
     "schema_version": 2,
-    "commit": "0d10ada6206c96313d11373d7e8720967f5e0b78",
-    "indexed_at": "2026-11-05T17:34:19Z",
+    "commit": "57d29043e0d71cd750657d08d965da9b00f0ee48",
+    "indexed_at": "2026-11-22T21:41:22Z",
     "project": "D-desarrollos-ABDSynths-ABDAxionikVS",
-    "nodes": 3575,
-    "edges": 10393,
-    "original_size": 11993088,
-    "compressed_size": 2283378,
+    "nodes": 4135,
+    "edges": 12679,
+    "original_size": 13828096,
+    "compressed_size": 2756888,
     "compression_level": 9
 }

@@ -9,15 +9,17 @@ import { classifyBankCategory } from '@abdsynths/shared/components/bank/bankCate
  */
 describe('Paridad de categorías de presets con ABDShared', () => {
   const battery = [
-    'Strings', 'Solo', 'Chords',           // cat-1
-    'Bells', 'Percussion', 'World',        // cat-2
-    'Bass', 'Plucked', 'Plugged',          // cat-3
-    'Pads', 'Showcase',                    // cat-4
-    'Keys', 'Piano', 'Organ',              // cat-5
-    'Wind', 'Reed', 'Brass', 'Vocals', 'Voice', 'Choir', // cat-6
-    'Textures', 'Drone', 'FX',             // cat-7
-    'Arps', 'Loops', 'Sequenced',          // cat-8
-    'Rhythm', 'Drums',                     // cat-9
+    'Strings', 'Solo', 'Chords',           // cat-1 Stringed / Bowed
+    'Bells', 'World',                      // cat-2 Plucked & Bells
+    'Bass', 'Plucked', 'Plugged',          // cat-3 Plucked & Picked
+    'Pads', 'Showcase',                    // cat-4 Carpet Shop
+    'Keys', 'Piano', 'Organ',              // cat-5 Piano etc.
+    'Wind', 'Reed', 'Brass',               // cat-6 Woodwinds
+    'Vocals', 'Voice', 'Choir',            // cat-4 Carpet Shop (coros)
+    'Textures', 'FX',                      // cat-7 Extreme Pads / cat-9 según matiz
+    'Drone',                               // cat-9 Multipurpose
+    'Arps', 'Loops', 'Sequenced',          // cat-8 Loop Factory
+    'Rhythm', 'Drums', 'Percussion',       // cat-8 Loop Factory
     '', 'Unknown Category', 'STRINGS',     // neutro / case-insensitive
     'Drum Loop', 'Keyboard Bass',          // precedencia: primera regla que casa gana
   ];

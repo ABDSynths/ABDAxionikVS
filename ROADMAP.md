@@ -943,5 +943,8 @@ Q0 + Q1 caben en un día de trabajo concentrado y eliminan los dos bugs y la rot
   - Sistema de presets EXPANDED con schema v2 (`AxionikExpandedFxState` para los 16 parámetros `[463..478]`, `AXIONIK_EXPANDED_PARAMETER_COUNT=479`), restauración en tiempo real (`applyPresetExtendedState.ts` hacia `WebBridge.setParam`) y 8 presets de fábrica de muestra en `AxionikDB/Presets/Expanded_v2/`.
 - [x] **`AXM.6A` (Ola 6 — Certificación E2E y Sincronización Documental)** · Los 3 repos · Modelos: **`gemini-4-argon-low`** + **`gemini-3.8-flash-low`**
   - Suites `CTest` (4/4 tests: DspEngineFacadeTests, GoldenParityTest_Zones, GoldenParityTest_Matrix, ParameterGestureTests) y `Vitest` (18/18 suites, 175/175 tests) completas para los 3 modos (`CLASSIC`, `PLUS`, `EXPANDED`), 7/7 artefactos sincronizados y actualización documental final en `HANDOFF.md`, `README.md`, `CALIBRATION_PARAMETERS.md`, `DOCS/DSP_MIGRATION_AND_FIXES.md` y `DOCS/UI_INVENTORY_AND_ADAPTATION.md`.
+- [ ] **`AXM.7A` (Ola 7 — Refactorización DRY de `NukeDrawer` sobre `PerformanceDeck` de `ABDShared`)** · Repos: `ABDAxionikVS`, `ABDShared`
+  - Refactorizar [`NukeDrawer.ts`](file:///d:/desarrollos/ABDSynths/ABDAxionikVS/WebUI/src/ui/NukeDrawer.ts) para basarse en el nuevo componente canónico `PerformanceDeck` de `@abdsynths/shared/components`.
+  - Inyectar las 4 macros de Axionik, el stick central (`TrajectoryStick2D` multiplexado con grabación de movimiento) y los 6 controladores físicos (`MOD_SOURCES`), conservando el 100% de los tests de `nuke_drawer.test.ts` y eliminando la duplicidad de estilos y markup del panel deslizante superior.
 
 ---
