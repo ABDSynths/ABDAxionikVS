@@ -4,12 +4,19 @@ import { AxionikNavbar } from '../ui/Navbar.js';
 export function setupKeyboardShortcuts(
   bankDrawer: BankDrawer,
   navbar: AxionikNavbar | null,
-  openSettingsDrawer: () => void
+  openSettingsDrawer: () => void,
+  history?: { undo: () => boolean; redo: () => boolean; getStatus: () => any }
 ) {
   window.addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
     const isCtrl = e.ctrlKey || e.metaKey;
-    if (isCtrl && (e.key === 'b' || e.key === 'B')) {
+    if (isCtrl && e.key === 'z') {
+      e.preventDefault();
+      history?.undo();
+    } else if (isCtrl && e.key === 'y') {
+      e.preventDefault();
+      history?.redo();
+    } else if (isCtrl && (e.key === 'b' || e.key === 'B')) {
       e.preventDefault();
       bankDrawer.toggle('models', 'global');
     } else if (isCtrl && (e.key === 'k' || e.key === 'K')) {

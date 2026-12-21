@@ -5,6 +5,7 @@
 
 #include "DspEngineFacade.h"
 #include "AxionikParamIndices.h"
+#include "Generated/MidiMapping.gen.h"
 #include "NeuronTranslatorCurves.h"
 #include <algorithm>
 #include <chrono>
@@ -246,10 +247,12 @@ void DspEngineFacade::setParamNormalized(uint32_t index,
 bool DspEngineFacade::setEngineMode(std::string_view modeStr) noexcept {
   // Regla de variantes: solo la compilación más alta (AXIONIK_TARGET_MODEL == 2, expanded)
   // puede bajar en caliente a plus o classic; las compilaciones classic o plus quedan fijas.
-#if AXIONIK_TARGET_MODEL == 0
+#if AXIONIK_TARGET_MODEL == 0 || ABDAXIONIKVS_FX_PROFILE == 0
   if (modeStr != "classic") return false;
 #elif AXIONIK_TARGET_MODEL == 1
   if (modeStr != "plus" && modeStr != "classic-enhanced") return false;
+#elif ABDAXIONIKVS_FX_PROFILE == 1
+  if (modeStr != "plus" && modeStr != "classic-enhanced" && modeStr != "classic") return false;
 #endif
 
   if (modeStr == "classic") {
@@ -612,8 +615,8 @@ float DspEngineFacade::updateModulationAndPitch(const float *p,
   voicePool_.updateResynatorEnabled(1, r2On && !expandedSynths_[1].hasLoadedModel());
 
   // Global LFO calculation with symbolic table size
-  constexpr double kNeuronLfoTableSize =
-      static_cast<double>(abd::dsp::DspNeuronLfoTables::kTableSize);
+  constexpr auto kNeuronLfoTableSize =
+      static_cast<abd::synth::PhaseReal>(abd::dsp::DspNeuronLfoTables::kTableSize);
   bool lfoOn = getSlotRaw(p, SlotIdx::LFOSwitch, LFOSwitch) > 0.5f;
   float globalLfoSignal = 0.0f;
   if (lfoOn) {
@@ -622,14 +625,14 @@ float DspEngineFacade::updateModulationAndPitch(const float *p,
     float lfoRateHz = calibration_.lfoMinRateHz + std::clamp(lfoRateNorm, 0.0f, 1.0f) * calibration_.lfoMaxRateSpanHz;
     int lfoWave =
         static_cast<int>(getSlotRaw(p, SlotIdx::LFOWaveForm, LFOWaveForm));
-    globalLfoPhase_ += static_cast<double>(lfoRateHz) *
-                       (kNeuronLfoTableSize / sampleRate_) *
-                       static_cast<double>(numSamples);
+    globalLfoPhase_ += static_cast<abd::synth::PhaseReal>(lfoRateHz) *
+                       (kNeuronLfoTableSize / static_cast<abd::synth::PhaseReal>(sampleRate_)) *
+                       static_cast<abd::synth::PhaseReal>(numSamples);
     while (globalLfoPhase_ >= kNeuronLfoTableSize) {
       globalLfoPhase_ -= kNeuronLfoTableSize;
     }
     globalLfoSignal = abd::dsp::DspNeuronLfoTables::readInterpolated(
-                          lfoWave, globalLfoPhase_) *
+                          lfoWave, static_cast<double>(globalLfoPhase_)) *
                       lfoDepth;
   }
   return globalLfoSignal;
@@ -999,7 +1002,10 @@ DspEngineFacade::updateSilverAndMasterFx(const float *p,
       64.0f;
 
   auto &silver = blockRenderer_.getSilverRack();
+#if ABDAXIONIKVS_FX_PROFILE >= 1
   auto &plus = blockRenderer_.getPlusRack();
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
   auto &expRack = blockRenderer_.getExpandedRack();
   const bool isExpanded = (engineProfile_.generation == "expanded" || engineProfile_.generation == "extended");
 
@@ -1022,18 +1028,21 @@ DspEngineFacade::updateSilverAndMasterFx(const float *p,
   expFxParams_.masterFxMacros[1] = store_.getRawValue(Exp_MasterFXMacro2);
   expFxParams_.masterFxMacros[2] = store_.getRawValue(Exp_MasterFXMacro3);
   expFxParams_.masterFxMacros[3] = store_.getRawValue(Exp_MasterFXMacro4);
+#endif
 
   // FreqFX
   bool freqFxOn = silverSwitchOn &&
                   (getSlotRaw(p, SlotIdx::FreqFXSwitch, FreqFXSwitch) > 0.5f);
   silver.getFreqFX().setEnabled(freqFxOn);
-  plus.getFreqFX().setEnabled(freqFxOn);
-  expRack.getFreqFX().setEnabled(freqFxOn);
   int freqFxAlgo =
       static_cast<int>(getSlotRaw(p, SlotIdx::CurFreqFX, CurFreqFX));
   silver.getFreqFX().setAlgorithm(freqFxAlgo);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
+  plus.getFreqFX().setEnabled(freqFxOn);
   plus.getFreqFX().setAlgorithm(freqFxAlgo);
-
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
+  expRack.getFreqFX().setEnabled(freqFxOn);
   int activeExpFreqAlgo = isExpanded ? expFxParams_.freqFxAlg : freqFxAlgo;
   expRack.getFreqFX().setAlgorithm(activeExpFreqAlgo);
   expRack.getFreqFX().setExpandedMacros(
@@ -1041,6 +1050,7 @@ DspEngineFacade::updateSilverAndMasterFx(const float *p,
       expFxParams_.freqFxMacros[1],
       expFxParams_.freqFxMacros[2],
       expFxParams_.freqFxMacros[3]);
+#endif
 
   if (freqFxAlgo == 0) { // EQ 4-Band & Compressor
     silver.getFreqFX().setEQParams(
@@ -1061,6 +1071,7 @@ DspEngineFacade::updateSilverAndMasterFx(const float *p,
         store_.getRawValue(EQ_HighShelfGain),
         store_.getNormalizedValue(EQ_HighShelfFreq),
         store_.getNormalizedValue(EQ_HighShelfSlope));
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     plus.getFreqFX().setEQParams(
         store_.getRawValue(EQ_Switch) > 0.5f,
         store_.getRawValue(EQ_LowShelfSwitch) > 0.5f,
@@ -1079,6 +1090,8 @@ DspEngineFacade::updateSilverAndMasterFx(const float *p,
         store_.getRawValue(EQ_HighShelfGain),
         store_.getNormalizedValue(EQ_HighShelfFreq),
         store_.getNormalizedValue(EQ_HighShelfSlope));
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
     expRack.getFreqFX().getPlusFreqFX().setEQParams(
         store_.getRawValue(EQ_Switch) > 0.5f,
         store_.getRawValue(EQ_LowShelfSwitch) > 0.5f,
@@ -1097,26 +1110,35 @@ DspEngineFacade::updateSilverAndMasterFx(const float *p,
         store_.getRawValue(EQ_HighShelfGain),
         store_.getNormalizedValue(EQ_HighShelfFreq),
         store_.getNormalizedValue(EQ_HighShelfSlope));
+#endif
     silver.getFreqFX().setCompressorParams(
         store_.getRawValue(CR_Switch) > 0.5f, store_.getRawValue(CR_Threshold),
         store_.getRawValue(CR_OutGain),
         store_.getNormalizedValue(CR_Responsiveness));
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     plus.getFreqFX().setCompressorParams(
         store_.getRawValue(CR_Switch) > 0.5f, store_.getRawValue(CR_Threshold),
         store_.getRawValue(CR_OutGain),
         store_.getNormalizedValue(CR_Responsiveness));
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
     expRack.getFreqFX().getPlusFreqFX().setCompressorParams(
         store_.getRawValue(CR_Switch) > 0.5f, store_.getRawValue(CR_Threshold),
         store_.getRawValue(CR_OutGain),
         store_.getNormalizedValue(CR_Responsiveness));
+#endif
   } else if (freqFxAlgo == 1) { // Distortion
     float inGain = getSlotNorm(p, SlotIdx::DS_InGain, DS_InGain);
     float preFilt = getSlotNorm(p, SlotIdx::DS_PreFilter, DS_PreFilter);
     int curve = static_cast<int>(getSlotRaw(p, SlotIdx::DS_ClipCurveType, DS_ClipCurveType));
     float outGain = getSlotNorm(p, SlotIdx::DS_OutGain, DS_OutGain);
     silver.getFreqFX().setDistortionParams(inGain, preFilt, curve, outGain);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     plus.getFreqFX().setDistortionParams(inGain, preFilt, curve, outGain);
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
     expRack.getFreqFX().getPlusFreqFX().setDistortionParams(inGain, preFilt, curve, outGain);
+#endif
   } else if (freqFxAlgo == 2) { // Ring Modulator
     float mix = getSlotNorm(p, SlotIdx::RM_Mix, RM_Mix);
     float speed = 0.1f + getSlotNorm(p, SlotIdx::RM_Speed, RM_Speed) * 19.9f;
@@ -1128,18 +1150,26 @@ DspEngineFacade::updateSilverAndMasterFx(const float *p,
     float xoFb = getSlotRaw(p, SlotIdx::RM_XoverDelayFeedback, RM_XoverDelayFeedback) / 64.0f;
     silver.getFreqFX().setRingModParams(mix, speed, depth, wave, modFreq, xoDel,
                                         xoFb);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     plus.getFreqFX().setRingModParams(mix, speed, depth, wave, modFreq, xoDel,
                                       xoFb);
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
     expRack.getFreqFX().getPlusFreqFX().setRingModParams(mix, speed, depth, wave, modFreq, xoDel,
                                                         xoFb);
+#endif
   } else if (freqFxAlgo == 3) { // Decimator
     float mix = getSlotNorm(p, SlotIdx::DC_Mix, DC_Mix);
     int sh =
         1 + static_cast<int>(getSlotNorm(p, SlotIdx::DC_SHFactor, DC_SHFactor) * 31.0f);
     float cut = getSlotNorm(p, SlotIdx::DC_PreFilterCutoff, DC_PreFilterCutoff);
     silver.getFreqFX().setDecimatorParams(mix, sh, cut);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     plus.getFreqFX().setDecimatorParams(mix, sh, cut);
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
     expRack.getFreqFX().getPlusFreqFX().setDecimatorParams(mix, sh, cut);
+#endif
   } else if (freqFxAlgo == 4) { // Spectral Warp
     float mix = getSlotNorm(p, SlotIdx::SW_Mix, SW_Mix);
     float freq = getSlotNorm(p, SlotIdx::SW_Frequency, SW_Frequency);
@@ -1148,21 +1178,27 @@ DspEngineFacade::updateSilverAndMasterFx(const float *p,
     float speed = 0.1f + getSlotNorm(p, SlotIdx::SW_Speed, SW_Speed) * 19.9f;
     float depth = getSlotNorm(p, SlotIdx::SW_Depth, SW_Depth);
     silver.getFreqFX().setSpWarpParams(mix, freq, tilt, damp, speed, depth);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     plus.getFreqFX().setSpWarpParams(mix, freq, tilt, damp, speed, depth);
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
     expRack.getFreqFX().getPlusFreqFX().setSpWarpParams(mix, freq, tilt, damp, speed, depth);
+#endif
   }
 
   // TimeFX
   bool timeFxOn = silverSwitchOn &&
                   (getSlotRaw(p, SlotIdx::TimeFXSwitch, TimeFXSwitch) > 0.5f);
   silver.getTimeFX().setEnabled(timeFxOn);
-  plus.getTimeFX().setEnabled(timeFxOn);
-  expRack.getTimeFX().setEnabled(timeFxOn);
   int timeFxAlgo =
       static_cast<int>(getSlotRaw(p, SlotIdx::CurTimeFX, CurTimeFX));
   silver.getTimeFX().setAlgorithm(timeFxAlgo);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
+  plus.getTimeFX().setEnabled(timeFxOn);
   plus.getTimeFX().setAlgorithm(timeFxAlgo);
-
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
+  expRack.getTimeFX().setEnabled(timeFxOn);
   int activeExpTimeAlgo = isExpanded ? expFxParams_.timeFxAlg : timeFxAlgo;
   expRack.getTimeFX().setAlgorithm(activeExpTimeAlgo);
   expRack.getTimeFX().setExpandedMacros(
@@ -1170,20 +1206,29 @@ DspEngineFacade::updateSilverAndMasterFx(const float *p,
       expFxParams_.timeFxMacros[1],
       expFxParams_.timeFxMacros[2],
       expFxParams_.timeFxMacros[3]);
+#endif
 
   if (timeFxAlgo == 0) { // Stereo Spread
     float delay = getSlotRaw(p, SlotIdx::SS_ChanDelay, SS_ChanDelay);
     float fdbk = getSlotRaw(p, SlotIdx::SS_Feedback, SS_Feedback) / 64.0f;
     silver.getTimeFX().setStereoSpreadParams(delay, fdbk);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     plus.getTimeFX().setStereoSpreadParams(delay, fdbk);
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
     expRack.getTimeFX().getPlusTimeFX().setStereoSpreadParams(delay, fdbk);
+#endif
   } else if (timeFxAlgo == 1) { // L/R Delay
     float mix = getSlotNorm(p, SlotIdx::LRD_Mix, LRD_Mix);
     float timeMs = getSlotRaw(p, SlotIdx::LRD_Time, LRD_Time);
     float fdbk = getSlotRaw(p, SlotIdx::LRD_Feedback, LRD_Feedback) / 64.0f;
     silver.getTimeFX().setLRDelayParams(mix, timeMs, fdbk);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     plus.getTimeFX().setLRDelayParams(mix, timeMs, fdbk);
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
     expRack.getTimeFX().getPlusTimeFX().setLRDelayParams(mix, timeMs, fdbk);
+#endif
   } else if (timeFxAlgo == 2) { // Flanger
     float mix = getSlotNorm(p, SlotIdx::FL_Mix, FL_Mix);
     float depth = getSlotNorm(p, SlotIdx::FL_Depth, FL_Depth);
@@ -1193,10 +1238,14 @@ DspEngineFacade::updateSilverAndMasterFx(const float *p,
     float stPhase = getSlotNorm(p, SlotIdx::FL_StereoPhase, FL_StereoPhase);
     silver.getTimeFX().setModulationParams(mix, depth, speed, fdbk, wave,
                                            stPhase, 0.0f);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     plus.getTimeFX().setModulationParams(mix, depth, speed, fdbk, wave,
                                          stPhase, 0.0f);
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
     expRack.getTimeFX().getPlusTimeFX().setModulationParams(mix, depth, speed, fdbk, wave,
                                                            stPhase, 0.0f);
+#endif
   } else if (timeFxAlgo == 3) { // Phaser
     float mix = getSlotNorm(p, SlotIdx::PH_Mix, PH_Mix);
     float depth = getSlotNorm(p, SlotIdx::PH_Depth, PH_Depth);
@@ -1206,10 +1255,14 @@ DspEngineFacade::updateSilverAndMasterFx(const float *p,
     float stPhase = getSlotNorm(p, SlotIdx::PH_StereoPhase, PH_StereoPhase);
     silver.getTimeFX().setModulationParams(mix, depth, speed, fdbk, wave,
                                            stPhase, 0.0f);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     plus.getTimeFX().setModulationParams(mix, depth, speed, fdbk, wave,
                                          stPhase, 0.0f);
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
     expRack.getTimeFX().getPlusTimeFX().setModulationParams(mix, depth, speed, fdbk, wave,
                                                            stPhase, 0.0f);
+#endif
   } else if (timeFxAlgo == 4) { // Chorus
     float mix = getSlotNorm(p, SlotIdx::CH_Mix, CH_Mix);
     float depth = getSlotNorm(p, SlotIdx::CH_Depth, CH_Depth);
@@ -1220,31 +1273,46 @@ DspEngineFacade::updateSilverAndMasterFx(const float *p,
     float stPhase = getSlotNorm(p, SlotIdx::CH_StereoPhase, CH_StereoPhase);
     silver.getTimeFX().setModulationParams(mix, depth, speed, fdbk, wave,
                                            stPhase, preDel);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     plus.getTimeFX().setModulationParams(mix, depth, speed, fdbk, wave,
                                          stPhase, preDel);
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
     expRack.getTimeFX().getPlusTimeFX().setModulationParams(mix, depth, speed, fdbk, wave,
                                                            stPhase, preDel);
+#endif
   }
 
   // Master FX
   bool mfxMasterOn = getSlotRaw(p, SlotIdx::SoundMFXSwitch, SoundMFXSwitch) > 0.5f;
   auto &mTime = blockRenderer_.getMasterTimeFX();
-  auto &plusMTime = blockRenderer_.getPlusMasterFX();
-  auto &expMaster = expRack.getMasterFX();
-
   mTime.setMasterEnabled(mfxMasterOn);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
+  auto &plusMTime = blockRenderer_.getPlusMasterFX();
   plusMTime.setMasterEnabled(mfxMasterOn);
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
+  auto &expMaster = expRack.getMasterFX();
   expMaster.setMasterEnabled(mfxMasterOn);
+#endif
 
   bool delOn = getSlotRaw(p, SlotIdx::SoundMFXDelaySwitch, SoundMFXDelaySwitch) > 0.5f;
   mTime.setDelayEnabled(delOn);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
   plusMTime.setDelayEnabled(delOn);
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
   expMaster.setDelayEnabled(delOn);
+#endif
 
   bool revOn = getSlotRaw(p, SlotIdx::SoundMFXReverbSwitch, SoundMFXReverbSwitch) > 0.5f;
   mTime.setReverbEnabled(revOn);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
   plusMTime.setReverbEnabled(revOn);
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
   expMaster.setReverbEnabled(revOn);
+#endif
 
   float dMix = getSlotNorm(p, SlotIdx::SoundMFXDelayMix, SoundMFXDelayMix);
   float dL = getSlotRaw(p, SlotIdx::SoundMFXDelayLTime, SoundMFXDelayLTime);
@@ -1252,8 +1320,12 @@ DspEngineFacade::updateSilverAndMasterFx(const float *p,
   float dFb = getSlotRaw(p, SlotIdx::SoundMFXDelayFeedback, SoundMFXDelayFeedback) / 64.0f;
   float dDamp = getSlotNorm(p, SlotIdx::SoundMFXDelayFdbkDamp, SoundMFXDelayFdbkDamp);
   mTime.setDelayParameters(dMix, dL, dR, dFb, dDamp);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
   plusMTime.setDelayParameters(dMix, dL, dR, dFb, dDamp);
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
   expMaster.setClassicDelayParameters(dMix, dL, dR, dFb, dDamp);
+#endif
 
   float rMix = getSlotNorm(p, SlotIdx::SoundMFXReverbMix, SoundMFXReverbMix);
   int rRoom = static_cast<int>(getSlotRaw(p, SlotIdx::SoundMFXReverbRoom, SoundMFXReverbRoom));
@@ -1261,7 +1333,10 @@ DspEngineFacade::updateSilverAndMasterFx(const float *p,
   float rDiff = getSlotNorm(p, SlotIdx::SoundMFXRevDiffusion, SoundMFXRevDiffusion);
   float rDamp = getSlotNorm(p, SlotIdx::SoundMFXRevHFDamp, SoundMFXRevHFDamp);
   mTime.setReverbParameters(rMix, rRoom, rDecay, rDiff, rDamp);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
   plusMTime.setReverbParameters(rMix, rRoom, rDecay, rDiff, rDamp);
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
   expMaster.setClassicReverbParameters(rMix, rRoom, rDecay, rDiff, rDamp);
 
   expMaster.setMasterDelayAlgorithm(expFxParams_.masterDelayAlg);
@@ -1271,6 +1346,7 @@ DspEngineFacade::updateSilverAndMasterFx(const float *p,
       expFxParams_.masterFxMacros[1],
       expFxParams_.masterFxMacros[2],
       expFxParams_.masterFxMacros[3]);
+#endif
 
   auto &mMod = blockRenderer_.getMasterModFX();
   mMod.setEnabled(mfxMasterOn);
@@ -1368,12 +1444,14 @@ void DspEngineFacade::process(float *leftChannel, float *rightChannel,
   if (diagPoint != DiagnosticTonePoint::Disabled) {
     float f = diagToneFreq_.load(std::memory_order_relaxed);
     float lvl = diagToneLevel_.load(std::memory_order_relaxed);
-    double phaseInc = (2.0 * 3.14159265358979323846 * static_cast<double>(f)) / static_cast<double>(sampleRate_);
+    constexpr auto kDiagTwoPi = static_cast<abd::synth::PhaseReal>(2.0 * 3.14159265358979323846);
+    auto phaseInc = static_cast<abd::synth::PhaseReal>(
+        (2.0 * 3.14159265358979323846 * static_cast<double>(f)) / static_cast<double>(sampleRate_));
     for (size_t i = 0; i < numSamples; ++i) {
       float s = static_cast<float>(std::sin(diagTonePhase_)) * lvl;
       diagTonePhase_ += phaseInc;
-      if (diagTonePhase_ >= 2.0 * 3.14159265358979323846) {
-        diagTonePhase_ -= 2.0 * 3.14159265358979323846;
+      if (diagTonePhase_ >= kDiagTwoPi) {
+        diagTonePhase_ -= kDiagTwoPi;
       }
       if (diagPoint == DiagnosticTonePoint::PostMaster) {
         leftChannel[i] = s;
@@ -1385,10 +1463,12 @@ void DspEngineFacade::process(float *leftChannel, float *rightChannel,
     }
   }
 
+#ifndef ABDAXIONIKVS_DISABLE_SCOPE
   // AXVS.3: Derivador ScopeTap para osciloscopio
   if (scopeTapMaster_.isActive()) {
     scopeTapMaster_.writeStereo(leftChannel, rightChannel, numSamples);
   }
+#endif
 
   // 8. Performance telemetry
 #ifndef __EMSCRIPTEN__
@@ -1421,6 +1501,107 @@ Telemetry DspEngineFacade::getTelemetry() const noexcept {
   t.peakL = peakL_;
   t.peakR = peakR_;
   return t;
+}
+
+void DspEngineFacade::bindFlatParamStore(FlatParamStore* store, bool syncImmediately) {
+  boundFlatStore_ = store;
+  if (boundFlatStore_ != nullptr) {
+    if (syncImmediately) {
+      boundFlatStore_->applyTo(store_, true);
+    }
+    for (uint32_t i = 0; i < kNumTotalParameters; ++i) {
+      flatStoreLastApplied_[i] = boundFlatStore_->getRaw(i);
+    }
+  }
+}
+
+void DspEngineFacade::processBlock(abd::synth::AudioBlockView audio,
+                                   const abd::synth::MidiEvent* midiEvents,
+                                   int numMidiEvents) {
+  if (boundFlatStore_ != nullptr) {
+    boundFlatStore_->syncChangedTo(store_, flatStoreLastApplied_);
+  }
+
+  const int totalSamples = audio.getNumSamples();
+  float* left = audio.getWritePointer(0);
+  if (totalSamples <= 0 || left == nullptr) {
+    return;
+  }
+  float* right = (audio.getNumChannels() > 1) ? audio.getWritePointer(1) : nullptr;
+
+  auto dispatchMidi = [this](const abd::synth::MidiEvent& ev) {
+    if (ev.isNoteOn()) {
+      noteOn(static_cast<uint8_t>(ev.getNoteNumber()), ev.getFloatVelocity());
+    } else if (ev.isNoteOff()) {
+      noteOff(static_cast<uint8_t>(ev.getNoteNumber()));
+    } else if (ev.isAllNotesOff() || ev.isAllSoundOff()) {
+      allNotesOff();
+    } else if (ev.isPitchWheel()) {
+      const int val14 = ev.getPitchWheelValue();
+      setPitchBend(static_cast<float>(val14 - 8192) / 8192.0f);
+    } else if (ev.isChannelPressure()) {
+      setModulationSource(0, static_cast<float>(ev.getChannelPressureValue()) / 127.0f);
+    } else if (ev.isController()) {
+      const int ccNum = ev.getControllerNumber();
+      const float ccNorm = static_cast<float>(ev.getControllerValue()) / 127.0f;
+      if (ccNum == kMidiCCModulation) {
+        setModulationSource(1, ccNorm);
+      } else if (ccNum == kMidiCCBreath) {
+        setModulationSource(2, ccNorm);
+      } else if (ccNum == kMidiCCCO3) {
+        setModulationSource(3, ccNorm);
+      } else if (ccNum == kMidiCCFoot) {
+        setModulationSource(4, ccNorm);
+      } else if (ccNum == 64) {
+        setSustainPedal(ccNorm >= 0.5f);
+      } else if (ccNum == 67) {
+        handleFootSwitch(ccNorm >= 0.5f);
+      } else if (ccNum == kMidiCCExpression) {
+        setModulationSource(5, ccNorm);
+      } else if (ccNum == kMidiCCR1ScapeX) {
+        setParamNormalized(52, ccNorm);
+      } else if (ccNum == kMidiCCR1ScapeY) {
+        setParamNormalized(53, ccNorm);
+      } else if (ccNum == kMidiCCR1SphereX) {
+        setParamNormalized(42, ccNorm);
+      } else if (ccNum == kMidiCCR1SphereY) {
+        setParamNormalized(43, ccNorm);
+      } else if (ccNum == kMidiCCR2ScapeX) {
+        setParamNormalized(132, ccNorm);
+      } else if (ccNum == kMidiCCR2ScapeY) {
+        setParamNormalized(133, ccNorm);
+      } else if (ccNum == kMidiCCR2SphereX) {
+        setParamNormalized(122, ccNorm);
+      } else if (ccNum == kMidiCCR2SphereY) {
+        setParamNormalized(123, ccNorm);
+      } else if (ccNum == kMidiCCBlender) {
+        setParamNormalized(262, ccNorm);
+      } else if (ccNum == kMidiCCFilterReso) {
+        setParamNormalized(275, ccNorm);
+      } else if (ccNum == kMidiCCFilterCutoff) {
+        setParamNormalized(274, ccNorm);
+      }
+    }
+  };
+
+  int cursor = 0;
+  if (midiEvents != nullptr && numMidiEvents > 0) {
+    for (int i = 0; i < numMidiEvents; ++i) {
+      const auto& ev = midiEvents[i];
+      const int evPos = std::clamp(ev.samplePosition, cursor, totalSamples);
+      if (evPos > cursor) {
+        process(left + cursor, right ? (right + cursor) : (left + cursor),
+                static_cast<size_t>(evPos - cursor));
+        cursor = evPos;
+      }
+      dispatchMidi(ev);
+    }
+  }
+
+  if (cursor < totalSamples) {
+    process(left + cursor, right ? (right + cursor) : (left + cursor),
+            static_cast<size_t>(totalSamples - cursor));
+  }
 }
 
 } // namespace abd::axionik

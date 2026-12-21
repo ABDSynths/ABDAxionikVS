@@ -18,8 +18,19 @@
 #include "VoicePool.h"
 #include "BlockRenderer.h"
 #include <SynthCore/StickPlayer.h>
+#include <SynthCore/EngineTypes.h>
+#include "FlatParamStore.h"
 #include "Extended/AxionikExpandedSynthesizer.h"
+#ifndef ABDAXIONIKVS_FX_PROFILE
+#ifdef AXIONIK_TARGET_MODEL
+#define ABDAXIONIKVS_FX_PROFILE AXIONIK_TARGET_MODEL
+#else
+#define ABDAXIONIKVS_FX_PROFILE 2
+#endif
+#endif
+#ifndef ABDAXIONIKVS_DISABLE_SCOPE
 #include <Scope/Source/Core/ScopeTap.h>
+#endif
 #include <functional>
 
 namespace abd::axionik {
@@ -248,6 +259,14 @@ public:
     /// Preset actualmente cargado
     [[nodiscard]] const SoundPreset& getCurrentPreset() const noexcept { return currentPreset_; }
 
+    /// Vincula un FlatParamStore atómico sin JUCE al motor para sincronización delta por bloque.
+    void bindFlatParamStore(FlatParamStore* store, bool syncImmediately = true);
+
+    /// Procesamiento unificado SynthCore (C++20 puro, sample-accurate MIDI + AudioBlockView)
+    void processBlock(abd::synth::AudioBlockView audio,
+                      const abd::synth::MidiEvent* midiEvents,
+                      int numMidiEvents);
+
     /// Procesamiento de un bloque de audio estéreo
     void process(float* leftChannel, float* rightChannel, size_t numSamples);
 
@@ -263,9 +282,11 @@ public:
     void setDiagnosticTone(int point, float freqHz = 440.0f, float level = 0.25f) noexcept;
     [[nodiscard]] int getDiagnosticTonePoint() const noexcept;
 
+#ifndef ABDAXIONIKVS_DISABLE_SCOPE
     /// Derivadores ScopeTap para osciloscopio / telemetría visual (AXVS.3)
     [[nodiscard]] abd::scope::ScopeTap& getScopeTapMaster() noexcept { return scopeTapMaster_; }
     [[nodiscard]] const abd::scope::ScopeTap& getScopeTapMaster() const noexcept { return scopeTapMaster_; }
+#endif
 
     [[nodiscard]] Telemetry getTelemetry() const noexcept;
 
@@ -389,7 +410,7 @@ private:
     float cpuUsage_{0.0f};
     float peakL_{0.0f};
     float peakR_{0.0f};
-    double globalLfoPhase_{0.0};
+    abd::synth::PhaseReal globalLfoPhase_{static_cast<abd::synth::PhaseReal>(0.0)};
     float masterVolume_{0.85f};
 
     std::array<float, 6> modControllers_{};
@@ -410,9 +431,22 @@ private:
     VoicePool voicePool_;
     BlockRenderer blockRenderer_;
 
+    FlatParamStore* boundFlatStore_{nullptr};
+    std::array<float, kNumTotalParameters> flatStoreLastApplied_{};
+
+#if ABDAXIONIKVS_FX_PROFILE == 0
+    extended::AxionikEngineCapabilityProfile engineProfile_{
+        extended::AxionikEngineCapabilityProfile::makeClassic()
+    };
+#elif ABDAXIONIKVS_FX_PROFILE == 1
+    extended::AxionikEngineCapabilityProfile engineProfile_{
+        extended::AxionikEngineCapabilityProfile::makePlus()
+    };
+#else
     extended::AxionikEngineCapabilityProfile engineProfile_{
         extended::AxionikEngineCapabilityProfile::makeForCompileTarget()
     };
+#endif
     std::array<extended::AxionikExpandedSynthesizer, 2> expandedSynths_{};
     std::array<extended::AxionikExpandedPreflightReport, 2> lastExpandedReports_{};
     ExpandedFxParams expFxParams_{};
@@ -421,10 +455,14 @@ private:
     std::atomic<DiagnosticTonePoint> diagTonePoint_{DiagnosticTonePoint::Disabled};
     std::atomic<float> diagToneFreq_{440.0f};
     std::atomic<float> diagToneLevel_{0.25f};
-    double diagTonePhase_{0.0};
+    abd::synth::PhaseReal diagTonePhase_{static_cast<abd::synth::PhaseReal>(0.0)};
 
+#ifndef ABDAXIONIKVS_DISABLE_SCOPE
     // Scope Tap Master (AXVS.3)
     abd::scope::ScopeTap scopeTapMaster_{"Master Output", abd::scope::ScopeTapType::StereoAudio, 4096, "master_output"};
+#endif
 };
+
+using SynthEngineCore = DspEngineFacade;
 
 } // namespace abd::axionik

@@ -1,0 +1,47 @@
+/* ABDAxionikVS - Filter and Envelope master panels plus envelope destination cards */
+
+/* ── Filter & Envelope Master Panels (1 unit / col-span-1) ── */
+.filter-panel-card,
+.env-master-card {
+  min-height: 195px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-panel-body,
+.env-master-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  padding: 6px 4px;
+  flex: 1;
+  gap: 6px;
+}
+
+/* ── Envelope Drawer Destination Cards ── */
+.env-dest-card-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm, 4px);
+  color: var(--color-text-main);
+  cursor: pointer;
+  transition: all var(--transition-fast, 150ms);
+}
+
+.env-dest-card-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.env-dest-card-btn.active {
+  background: rgba(0, 195, 255, 0.18);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 8px rgba(0, 195, 255, 0.3);
+}

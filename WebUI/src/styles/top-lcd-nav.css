@@ -1,0 +1,117 @@
+/* ABDAxionikVS - Top Panorama 4-way navigation stick and responsive rules */
+
+/* Hardware 4-Way Navigation Stick + Center Enter */
+.top-lcd-navstick-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.top-lcd-navstick {
+  display: grid;
+  grid-template-columns: repeat(3, 12px);
+  grid-template-rows: repeat(3, 11px);
+  gap: 1px;
+  padding: 2px;
+  background: var(--color-bg-base);
+  border: 1px solid var(--color-panel-border-strong);
+  border-radius: 50%;
+  outline: none;
+}
+
+.top-lcd-navstick:focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 6px var(--color-accent);
+}
+
+.top-lcd-navstick__dir,
+.top-lcd-navstick__center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--color-panel-border);
+  background: var(--color-panel-surface-elevated);
+  color: var(--color-text-main);
+  font-family: var(--font-mono);
+  font-size: 6.5px;
+  font-weight: 800;
+  cursor: pointer;
+  border-radius: 2px;
+  line-height: 1;
+}
+
+.top-lcd-navstick__dir:hover,
+.top-lcd-navstick__center:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.top-lcd-navstick__dir--up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.top-lcd-navstick__dir--left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.top-lcd-navstick__center {
+  grid-column: 2;
+  grid-row: 2;
+  background: var(--color-accent);
+  color: var(--color-bg-base);
+  border-color: var(--color-accent);
+  border-radius: 50%;
+  font-size: 6px;
+}
+
+.top-lcd-navstick__dir--right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.top-lcd-navstick__dir--down {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+@media (max-width: 1280px) {
+  .top-lcd-zone--r1,
+  .top-lcd-zone--r2 {
+    grid-column: span 6;
+  }
+
+  .top-lcd-zone--r2 {
+    padding-right: 0;
+    border-right: none;
+  }
+
+  .top-lcd-zone--central {
+    grid-column: span 12 !important;
+    padding-top: 4px;
+    border-top: 1px solid var(--color-panel-border-dim);
+  }
+}
+
+@media (max-width: 768px) {
+  .top-lcd-zone--r1,
+  .top-lcd-zone--r2,
+  .top-lcd-zone--central {
+    grid-column: span 12 !important;
+    padding-right: 0;
+    border-right: none;
+  }
+
+  .top-lcd-zone--r2 {
+    padding-top: 4px;
+    border-top: 1px solid var(--color-panel-border-dim);
+  }
+
+  .top-lcd-zone__row2--console {
+    grid-template-columns: minmax(128px, 1fr) minmax(140px, 1.5fr) auto;
+  }
+}

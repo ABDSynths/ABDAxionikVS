@@ -1,0 +1,45 @@
+/* ABDAxionikVS - NUKE six performance controllers */
+
+/* Bottom Section: 6 Performance Controllers */
+.nuke-controllers-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0;
+}
+
+.nuke-controllers-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.nuke-controllers-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.nuke-ctrl-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-panel-surface);
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-sm);
+}
+
+.nuke-ctrl-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.nuke-ctrl-dest-select {
+  width: 100%;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,131 @@
+/* ABDAxionikVS - Performance keyboard strip and collapsed state */
+
+/* ── Performance Keyboard Strip (@abdsynths/midi-keyb) ──── */
+.keyboard-container {
+  height: 155px;
+  background: var(--color-panel-bg);
+  border-top: 1px solid var(--color-panel-border);
+  display: flex;
+  flex-direction: column;
+  padding: 6px 12px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  position: relative;
+  box-shadow: inset 0 8px 12px -4px rgba(0, 0, 0, 0.7);
+  transition: height 0.2s cubic-bezier(0.4, 0, 0.2, 1), padding 0.2s ease;
+}
+
+.keyboard-container::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 12px;
+  right: 12px;
+  height: 8px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;
+  z-index: 80;
+}
+
+.keyboard-lower-section {
+  flex: 1;
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  position: relative;
+  min-height: 0;
+}
+
+.wheels-block {
+  display: flex;
+  gap: 8px;
+  background: var(--color-panel-surface);
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-chassis, 6px);
+  padding: 4px 8px;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+#piano-keyboard {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  height: 100%;
+  position: relative;
+  contain: layout style;
+}
+
+/* ── Collapsed Keyboard State ───────────────────────────── */
+.keyboard-section.is-collapsed,
+.keyboard-container.is-collapsed {
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding-top: 3px !important;
+  padding-bottom: 3px !important;
+}
+
+.keyboard-section.is-collapsed::after,
+.keyboard-container.is-collapsed::after {
+  display: none !important;
+}
+
+.keyboard-section.is-collapsed .wheels-block,
+.keyboard-section.is-collapsed .kbd-octave-controls,
+.keyboard-section.is-collapsed .kbd-panic-zone {
+  display: none !important;
+}
+
+.keyboard-section.is-collapsed #piano-keyboard {
+  height: 28px !important;
+  min-height: 28px !important;
+}
+
+#piano-keyboard.kbd-collapsed .kbd-collapse-btn {
+  min-height: 28px !important;
+  height: 28px !important;
+}
+
+.kbd-octave-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+}
+
+.kbd-octave-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  background: var(--color-panel-surface);
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-main);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+  min-width: 44px;
+}
+
+.kbd-octave-btn:hover {
+  background: var(--color-panel-surface-elevated);
+  border-color: var(--color-accent);
+}
+
+.kbd-octave-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-panel-border);
+  margin-top: 4px;
+}
+
+.kbd-octave-led.on {
+  background: var(--color-accent);
+  box-shadow: 0 0 8px var(--color-accent);
+}

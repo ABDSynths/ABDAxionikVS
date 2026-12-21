@@ -1,0 +1,82 @@
+/* ABDAxionikVS - TrajectoryStick2D layout and light-mode adaptivity */
+
+/* ── TrajectoryStick2D layout customizations (inherited from @abdsynths/shared/styles/components/widgets.css) ── */
+.trajectory-stick-card {
+  width: 100%;
+}
+
+.trajectory-stick-card .stick-outer-ring,
+.abd-trajectory-stick .stick-outer-ring {
+  width: 100%;
+  max-width: 240px;
+  height: 140px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: visible;
+}
+
+.trajectory-stick-card .stick-pad-circle,
+.abd-trajectory-stick .stick-pad-circle {
+  width: 110px;
+  height: 110px;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+/* Polar axis labels: place 3h and 9h completely outside the circle on the sides */
+.trajectory-stick-card .stick-pole.pole-w,
+.abd-trajectory-stick .stick-pole.pole-w {
+  left: auto !important;
+  right: calc(50% + 60px) !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  text-align: right !important;
+  white-space: nowrap !important;
+}
+
+.trajectory-stick-card .stick-pole.pole-e,
+.abd-trajectory-stick .stick-pole.pole-e {
+  right: auto !important;
+  left: calc(50% + 60px) !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+}
+
+.trajectory-stick-card .stick-pole.pole-n,
+.abd-trajectory-stick .stick-pole.pole-n {
+  top: auto !important;
+  bottom: calc(50% + 59px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+
+.trajectory-stick-card .stick-pole.pole-s,
+.abd-trajectory-stick .stick-pole.pole-s {
+  bottom: auto !important;
+  top: calc(50% + 59px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+
+/* Joystick pad gradient adaptivity for light mode (AudioLab Light / Light) */
+[data-theme="audiolab-light"],
+[data-theme="light"],
+body.skin-audiolab-light,
+body.theme-audiolab-light,
+body.theme-light {
+  --color-stick-pad-bg: var(--color-panel-surface);
+  --color-stick-pad-gradient: radial-gradient(circle at 50% 50%, var(--color-panel-surface-elevated) 0%, color-mix(in srgb, var(--color-panel-surface-elevated) 70%, var(--color-text-muted) 30%) 100%);
+  --color-stick-pad-border: rgba(15, 23, 42, 0.22);
+  --color-stick-pad-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.12);
+  --color-stick-crosshair: rgba(15, 23, 42, 0.20);
+  --color-stick-ring: rgba(15, 23, 42, 0.18);
+  --color-stick-pole-text: color-mix(in srgb, var(--color-text-main) 75%, var(--color-text-muted) 25%);
+}

@@ -1,0 +1,148 @@
+/* ABDAxionikVS - Workspace grids, column spans, mounts and row collapse */
+
+/* ── Workspace Layout & 12-Subunit Panel Grids ───────────── */
+.workspace-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+  width: 100%;
+}
+
+.synth-row {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-3, 12px);
+  width: 100%;
+  align-items: stretch;
+}
+
+.col-span-half {
+  grid-column: span 1;
+}
+
+.col-span-1 {
+  grid-column: span 2;
+}
+
+.col-span-2 {
+  grid-column: span 4;
+}
+
+.col-span-blender {
+  grid-column: span 5;
+}
+
+.col-span-3 {
+  grid-column: span 6;
+}
+
+.col-span-6 {
+  grid-column: span 12;
+}
+
+.resynator-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 195px;
+  padding: var(--space-2, 6px);
+}
+
+#silver-mount,
+#controllers-mount,
+#blender-mount,
+#filter-mount,
+#envelope-master-mount,
+#master-mount {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#silver-mount>.synth-panel-card,
+#controllers-mount>.synth-panel-card,
+#blender-mount>.synth-panel-card,
+#filter-mount>.synth-panel-card,
+#envelope-master-mount>.synth-panel-card,
+#master-mount>.synth-panel-card {
+  flex: 1;
+}
+
+.controllers-hardware-panel,
+.silver-hardware-panel,
+.master-output-panel,
+.aux-expansion-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  min-height: 195px;
+  padding: var(--space-2, 6px);
+}
+/* ── Sincronización de colapso por fila ── */
+.synth-row.is-row-collapsed [data-collapse-body] {
+  display: none !important;
+}
+
+.synth-row.is-row-collapsed .synth-panel-card {
+  min-height: 0 !important;
+  height: auto !important;
+  padding-bottom: 4px !important;
+}
+
+.synth-row.is-row-collapsed .panel-header {
+  margin-bottom: 0 !important;
+  border-bottom: none !important;
+  padding-bottom: 0 !important;
+}
+
+.btn-collapse-row {
+  min-width: 20px;
+  padding: 1px 4px;
+  font-size: 11px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+@media (max-width: 1150px) {
+  .synth-row {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .col-span-2,
+  .col-span-blender,
+  .col-span-3 {
+    grid-column: span 6;
+  }
+
+  .col-span-1,
+  .col-span-half {
+    grid-column: span 4;
+  }
+}
+
+@media (max-width: 768px) {
+  .synth-row {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .col-span-2,
+  .col-span-blender,
+  .col-span-3 {
+    grid-column: span 12;
+  }
+
+  .col-span-1 {
+    grid-column: span 6;
+  }
+
+  .col-span-half {
+    grid-column: span 4;
+  }
+}
+
+/* ── Buttons & Controls inherited from @abdsynths/shared/styles/components/buttons.css ── */

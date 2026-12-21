@@ -9,6 +9,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'WebUI', 'src'),
+      '@abdsynths/bank-manager-workspace': path.resolve(__dirname, '..', 'ABDBankManager', 'packages', 'workspace', 'src', 'index.js'),
     },
   },
 });

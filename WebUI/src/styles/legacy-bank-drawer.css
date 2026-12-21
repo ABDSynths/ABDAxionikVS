@@ -1,0 +1,104 @@
+/* ABDAxionikVS - Legacy BankDrawer catalog and NeuronDB modal (remove when TS migrates) */
+
+/* ── Bank Drawer Catalog Styling (Parity with ABDNeuModMakr) ─ */
+.bank-drawer-panel .ndb-grid,
+.bank-drawer-view .ndb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.bank-drawer-view .ndb-card {
+  min-height: 72px;
+  padding: var(--space-3) var(--space-4);
+  gap: var(--space-3);
+}
+
+.bank-drawer-view .ndb-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.bank-drawer-view .ndb-card-badge {
+  font-size: 11px;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+.bank-drawer-view .ndb-card-actions .btn {
+  font-size: 11px;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+/* ── NeuronDB Bank Browser Target Selection Modal ── */
+.ndb-choice-modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.15s ease-out;
+}
+
+.ndb-choice-modal-card {
+  background: var(--color-panel-surface-elevated);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-md, 8px);
+  padding: var(--space-4, 16px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  min-width: 290px;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 8px);
+  text-align: center;
+}
+
+.ndb-choice-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2, 8px);
+  color: var(--color-accent);
+}
+
+.ndb-choice-modal-title {
+  font-size: var(--text-sm, 12px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ndb-choice-modal-name {
+  font-size: var(--text-base, 14px);
+  font-weight: 700;
+  color: var(--color-text-main);
+}
+
+.ndb-choice-modal-desc {
+  font-size: var(--text-xs, 11px);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2, 8px);
+}
+
+.ndb-choice-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2, 8px);
+}
+
+.ndb-choice-modal-actions .btn {
+  padding: 8px 12px;
+  font-size: var(--text-xs, 11px);
+  font-weight: 600;
+}
+
+.ndb-choice-modal-footer {
+  margin-top: var(--space-2, 8px);
+}

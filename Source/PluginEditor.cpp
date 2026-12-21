@@ -7,6 +7,15 @@
 #include "AppLogger.h"
 #include "Generated/BuildVersion.gen.h"
 #include <WebView2Bridge/WebView2ResourceProvider.h>
+
+#ifndef AXIONIK_EMBEDDED_WEBUI
+#define AXIONIK_EMBEDDED_WEBUI 0
+#endif
+#if AXIONIK_EMBEDDED_WEBUI
+#include <AxionikWebUIAssets.h>
+#include <AxionikWebUIAssetPaths.h>
+#endif
+
 #include <cmath>
 
 #if JUCE_WINDOWS
@@ -62,8 +71,11 @@ juce::File getAndPrepareWebView2UserDataFolder() {
     if (envFolder.isNotEmpty()) {
         baseFolder = juce::File(envFolder);
     } else {
-        baseFolder = juce::File::getSpecialLocation(juce::File::tempDirectory)
-                         .getChildFile("ABD_AxionikVS_WebView2");
+        // S11.3: nunca en temp ni junto al .exe (puede ser de solo lectura).
+        baseFolder = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory)
+                         .getChildFile("ABDSynths")
+                         .getChildFile("ABDAxionikVS")
+                         .getChildFile("WebView2");
     }
 
     // Aislamiento obligatorio por PID de proceso para evitar bloqueos por instancias huerfanas de msedgewebview2.exe
@@ -72,53 +84,49 @@ juce::File getAndPrepareWebView2UserDataFolder() {
     return pidFolder;
 }
 
+#if AXIONIK_EMBEDDED_WEBUI
+// Catálogo que genera juce_add_binary_data (ABDAxionikVS_WebUI) desde WebUI/dist.
+// Es la única fuente de la UI en Release.
+const abd::webview2::BinaryAssetsCatalog& embeddedWebUiCatalog() {
+    static const abd::webview2::BinaryAssetsCatalog catalog{
+        AxionikWebUIAssets::namedResourceListSize,
+        AxionikWebUIAssets::namedResourceList,
+        AxionikWebUIAssets::originalFilenames,
+        &AxionikWebUIAssets::getNamedResource,
+        // `wasm/` y `src/wasm/` comparten basename: sin rutas gana el primero del catálogo.
+        AxionikWebUIAssetPaths::paths
+    };
+    return catalog;
+}
+#endif
+
 std::optional<juce::WebBrowserComponent::Resource> axionikResourceProvider(const juce::String& url) {
     AX_LOG(juce::String("[RESOURCE] Requested: ") + url);
 
-    juce::File thisFile(__FILE__);
-    juce::File projectDir = thisFile.getParentDirectory().getParentDirectory();
-    juce::File webUiDir = projectDir.getChildFile("WebUI");
-
-    if (!webUiDir.exists()) {
-        juce::File exeDir = juce::File::getSpecialLocation(juce::File::currentExecutableFile).getParentDirectory();
-        webUiDir = exeDir.getChildFile("WebUI");
-    }
+    // S11.5: __FILE__ (árbol de fuentes) solo en desarrollo. En Release la UI sale
+    // del catálogo BinaryData y el disco no la enmascara (T7.2b).
+    juce::File exeDir = juce::File::getSpecialLocation(juce::File::currentExecutableFile).getParentDirectory();
+    juce::File webUiDir = exeDir.getChildFile("WebUI");
+#if JUCE_DEBUG
+    if (const juce::File sourceDir = juce::File(__FILE__).getParentDirectory().getParentDirectory().getChildFile("WebUI");
+        sourceDir.isDirectory())
+        webUiDir = sourceDir;
+#endif
 
     juce::String decodedPath = abd::webview2::normalizeResourcePath(url);
     AX_LOG(juce::String("[RESOURCE] Normalized path: ") + decodedPath);
 
-    // 1. Bundle de Vite (WebUI/dist): prioridad máxima si existe
-    juce::File distDir = webUiDir.getChildFile("dist");
-    if (distDir.isDirectory()) {
-        juce::File distFile = distDir.getChildFile(decodedPath.replace("/", "\\"));
-        if (distFile.existsAsFile()) {
-            juce::MemoryBlock mb;
-            distFile.loadFileAsData(mb);
-            std::vector<std::byte> data(mb.getSize());
-            std::memcpy(data.data(), mb.getData(), mb.getSize());
-            auto mime = abd::webview2::getMimeTypeForFilename(distFile.getFileName()).toStdString();
-            AX_LOG(juce::String("[RESOURCE] Served from dist: ") + distFile.getFullPathName() + " (" + juce::String(mb.getSize()) + " bytes, " + mime + ")");
-            return juce::WebBrowserComponent::Resource{
-                std::move(data),
-                std::move(mime)
-            };
-        }
+#if JUCE_DEBUG || !AXIONIK_EMBEDDED_WEBUI
+    // Desarrollo (o build sin bundle): dist/ y la raíz de WebUI/ mandan.
+    if (auto res = abd::webview2::resolveLocalDiskAsset(decodedPath, webUiDir)) {
+        AX_LOG(juce::String("[RESOURCE] Served from disk: ") + webUiDir.getFullPathName());
+        return res;
     }
-
-    // 2. Archivo crudo en WebUI/
-    juce::File rawFile = webUiDir.getChildFile(decodedPath.replace("/", "\\"));
-    if (rawFile.existsAsFile()) {
-        juce::MemoryBlock mb;
-        rawFile.loadFileAsData(mb);
-        std::vector<std::byte> data(mb.getSize());
-        std::memcpy(data.data(), mb.getData(), mb.getSize());
-        auto mime = abd::webview2::getMimeTypeForFilename(rawFile.getFileName()).toStdString();
-        AX_LOG(juce::String("[RESOURCE] Served from raw WebUI: ") + rawFile.getFullPathName() + " (" + juce::String(mb.getSize()) + " bytes, " + mime + ")");
-        return juce::WebBrowserComponent::Resource{
-            std::move(data),
-            std::move(mime)
-        };
-    }
+#else
+    // Release: la UI sale SOLO del binario (WebUI/dist embebido en BinaryData).
+    if (auto embedded = abd::webview2::resolveEmbeddedAsset(decodedPath, embeddedWebUiCatalog()))
+        return embedded;
+#endif
 
     AX_LOG(juce::String("[RESOURCE] Not found for url: ") + url);
     return std::nullopt;
@@ -138,7 +146,8 @@ AxionikEditor::AxionikEditor(AxionikProcessor& p)
         .withNativeIntegrationEnabled(true)
         .withWinWebView2Options(juce::WebBrowserComponent::Options::WinWebView2()
             .withUserDataFolder(userDataFolder)
-            .withBackgroundColour(juce::Colour(0xff12141a)))
+            .withBackgroundColour(juce::Colour(0xff12141a))
+            .withStatusBarDisabled())
         .withResourceProvider(axionikResourceProvider)
         .withEventListener("nativeEvent", [this](const juce::var& msg) {
             handleJsEvent(msg);

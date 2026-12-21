@@ -1,0 +1,151 @@
+/* ABDAxionikVS - NUKE center hub and decorative orb variant */
+
+/* Center Multiplexed Vector Stick Hub */
+.nuke-center-hub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-3);
+  gap: var(--space-1);
+  border-color: var(--color-accent);
+  background: var(--color-panel-surface);
+}
+
+.nuke-hub-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--color-panel-border-dim);
+}
+
+.nuke-hub-selector-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.nuke-central-stick-mount {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+}
+
+.nuke-central-stick-mount .trajectory-stick-card {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.nuke-central-stick-mount .stick-header {
+  margin-bottom: 2px;
+}
+
+.nuke-central-stick-mount .stick-footer {
+  margin-top: 2px;
+}
+
+.nuke-central-stick-mount .stick-outer-ring {
+  max-width: 460px;
+  height: 196px;
+}
+
+.nuke-central-stick-mount .stick-pad-circle {
+  width: 184px;
+  height: 184px;
+}
+
+.nuke-central-stick-mount .stick-pole.pole-w {
+  right: calc(50% + 108px) !important;
+}
+
+.nuke-central-stick-mount .stick-pole.pole-e {
+  left: calc(50% + 108px) !important;
+}
+
+.nuke-central-stick-mount .stick-pole.pole-n {
+  bottom: calc(50% + 100px) !important;
+}
+
+.nuke-central-stick-mount .stick-pole.pole-s {
+  top: calc(50% + 100px) !important;
+}
+
+/* ── Decorative <NUKE> Orb Variant (.is-nuke-orb) — 100% Tokenized ── */
+.is-nuke-orb .stick-orb-bezel-svg {
+  position: absolute;
+  width: 204px;
+  height: 204px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.is-nuke-orb .stick-orb-bezel-outer,
+.is-nuke-orb .stick-orb-tick {
+  stroke: var(--color-accent-amber, var(--color-warning, var(--color-accent)));
+  opacity: 0.75;
+}
+
+.is-nuke-orb .stick-orb-bezel-inner,
+.is-nuke-orb .stick-orb-tick-diag {
+  stroke: var(--color-panel-border-strong);
+  opacity: 0.85;
+}
+
+.is-nuke-orb .stick-pad-circle {
+  z-index: 2;
+  border: 2px solid var(--color-accent-amber, var(--color-warning, var(--color-accent))) !important;
+  outline: 3px solid var(--color-panel-surface-elevated);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-elevation-2), inset 0 0 24px var(--color-bg-base) !important;
+}
+
+.is-nuke-orb .stick-orb-ring-1,
+.is-nuke-orb .stick-orb-ring-2,
+.is-nuke-orb .stick-orb-diag {
+  stroke: var(--color-accent);
+  opacity: 0.24;
+}
+
+.is-nuke-orb .stick-orb-ring-3 {
+  stroke: var(--color-accent-amber, var(--color-warning, var(--color-accent)));
+  opacity: 0.38;
+}
+
+.is-nuke-orb .stick-trail-path {
+  stroke: var(--color-accent-amber, var(--color-warning, var(--color-accent))) !important;
+}
+
+.is-nuke-orb .stick-target-ring {
+  width: 44px !important;
+  height: 44px !important;
+  border: 1.5px dashed var(--color-accent-amber, var(--color-warning, var(--color-accent))) !important;
+  opacity: 0.55;
+}
+
+.is-nuke-orb .stick-puck {
+  width: 28px !important;
+  height: 28px !important;
+  background: var(--color-accent-amber, var(--color-warning, var(--color-accent))) !important;
+  border: 2px solid var(--color-text-main) !important;
+  box-shadow: 0 0 14px var(--color-accent-amber, var(--color-warning, var(--color-accent))), var(--shadow-elevation-2) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.is-nuke-orb .stick-puck-core {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-bg-base);
+  border: 1.5px solid var(--color-text-main);
+  pointer-events: none;
+}

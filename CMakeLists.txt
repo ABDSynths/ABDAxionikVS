@@ -89,8 +89,16 @@ endif()
 # ============================================================================
 include("${CMAKE_CURRENT_SOURCE_DIR}/DspSources.cmake")
 
+# Librería C++20 pura del motor DSP (0 dependencias JUCE)
+add_library(abdaxionikvs_core_pure STATIC ${AXIONIK_DSP_SOURCES})
+axionik_dsp_configure(abdaxionikvs_core_pure PUBLIC)
+target_link_libraries(abdaxionikvs_core_pure PUBLIC
+    ABDShared::DspCore
+    ABDShared::SynthCore
+    ABDShared::DspEffects
+)
+
 set(AXIONIK_PLUGIN_SOURCES
-    ${AXIONIK_DSP_SOURCES}
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
 )
@@ -126,12 +134,10 @@ target_compile_definitions(ABDAxionikVS PUBLIC
     JUCE_VST3_CAN_REPLACE_VST2=0
 )
 target_link_libraries(ABDAxionikVS PUBLIC
+    abdaxionikvs_core_pure
     juce::juce_audio_utils
     juce::juce_audio_processors
     juce::juce_gui_extra
-    ABDShared::DspCore
-    ABDShared::SynthCore
-    ABDShared::DspEffects
     ABDShared::WebView2Bridge
 )
 
@@ -168,10 +174,8 @@ target_sources(ABDAxionikVS_WebPilot PRIVATE
     Source/WebPilotHost.cpp
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
-    ${AXIONIK_DSP_SOURCES}
 )
 
-axionik_dsp_configure(ABDAxionikVS_WebPilot)
 target_include_directories(ABDAxionikVS_WebPilot PRIVATE "${ABDSHARED_CODE_DIR}")
 
 target_compile_definitions(ABDAxionikVS_WebPilot PRIVATE
@@ -181,24 +185,74 @@ target_compile_definitions(ABDAxionikVS_WebPilot PRIVATE
 )
 
 target_link_libraries(ABDAxionikVS_WebPilot PRIVATE
+    abdaxionikvs_core_pure
     juce::juce_audio_utils
     juce::juce_audio_processors
     juce::juce_gui_extra
-    ABDShared::DspCore
-    ABDShared::SynthCore
-    ABDShared::DspEffects
     ABDShared::WebView2Bridge
 )
+
+# ============================================================================
+# 5b. WebUI embebida en BinaryData (T7.2b / S11.6)
+# ----------------------------------------------------------------------------
+# Release no lee WebUI/dist del disco: index.html, assets/ y las dos copias de
+# wasm/ (4,2 MB) viajan en el binario y el provider los sirve desde el catálogo.
+# WebUI/src, WebUI/public y WebUI/tests quedan fuera: solo se usan en Debug.
+# ============================================================================
+set(AXIONIK_EMBEDDED_WEBUI 0)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/WebUI/dist/index.html")
+    file(GLOB_RECURSE AXIONIK_WEBUI_ASSETS LIST_DIRECTORIES FALSE "WebUI/dist/*")
+    list(LENGTH AXIONIK_WEBUI_ASSETS AXIONIK_WEBUI_ASSET_COUNT)
+    if(AXIONIK_WEBUI_ASSET_COUNT GREATER 0)
+        juce_add_binary_data(ABDAxionikVS_WebUI
+            HEADER_NAME "AxionikWebUIAssets.h"
+            NAMESPACE "AxionikWebUIAssets"
+            SOURCES ${AXIONIK_WEBUI_ASSETS}
+        )
+
+        # juceaide escribe solo el basename en originalFilenames[], asi que
+        # `wasm/x.wasm` y `src/wasm/x.wasm` son indistinguibles y ganaba el primero
+        # del catalogo. Se genera la tabla de rutas relativas a WebUI/dist en el
+        # MISMO orden que AXIONIK_WEBUI_ASSETS.
+        set(AXIONIK_WEBUI_PATHS_DIR "${CMAKE_CURRENT_BINARY_DIR}/axionik_webui_paths")
+        file(MAKE_DIRECTORY "${AXIONIK_WEBUI_PATHS_DIR}")
+        set(AXIONIK_WEBUI_PATHS_H "// Generado por CMake: rutas relativas a WebUI/dist en el mismo orden\n// que AxionikWebUIAssets::namedResourceList y originalFilenames.\n#pragma once\n\nnamespace AxionikWebUIAssetPaths\n{\n    inline const char* const paths[] =\n    {\n")
+        foreach(AXIONIK_WEBUI_ASSET IN LISTS AXIONIK_WEBUI_ASSETS)
+            file(RELATIVE_PATH AXIONIK_WEBUI_ASSET_REL
+                 "${CMAKE_CURRENT_SOURCE_DIR}/WebUI/dist" "${AXIONIK_WEBUI_ASSET}")
+            file(TO_CMAKE_PATH "${AXIONIK_WEBUI_ASSET_REL}" AXIONIK_WEBUI_ASSET_REL)
+            string(APPEND AXIONIK_WEBUI_PATHS_H "        \"${AXIONIK_WEBUI_ASSET_REL}\",\n")
+        endforeach()
+        string(APPEND AXIONIK_WEBUI_PATHS_H "    };\n}\n")
+        file(WRITE "${AXIONIK_WEBUI_PATHS_DIR}/AxionikWebUIAssetPaths.h" "${AXIONIK_WEBUI_PATHS_H}")
+        target_include_directories(ABDAxionikVS_WebUI INTERFACE "${AXIONIK_WEBUI_PATHS_DIR}")
+        set(AXIONIK_EMBEDDED_WEBUI 1)
+        message(STATUS "Axionik WebUI: ${AXIONIK_WEBUI_ASSET_COUNT} ficheros de WebUI/dist embebidos")
+    endif()
+else()
+    message(WARNING
+        "WebUI/dist/index.html no existe: la UI no se embebe y Release solo "
+        "podria servirla del payload. Genera el bundle antes de configurar.")
+endif()
+
+foreach(AXIONIK_WEBUI_TARGET IN ITEMS ABDAxionikVS ABDAxionikVS_WebPilot)
+    if(TARGET ${AXIONIK_WEBUI_TARGET})
+        target_compile_definitions(${AXIONIK_WEBUI_TARGET} PRIVATE
+            AXIONIK_EMBEDDED_WEBUI=${AXIONIK_EMBEDDED_WEBUI}
+        )
+        if(TARGET ABDAxionikVS_WebUI)
+            target_link_libraries(${AXIONIK_WEBUI_TARGET} PRIVATE ABDAxionikVS_WebUI)
+        endif()
+    endif()
+endforeach()
 
 # ============================================================================
 # 6. Arnés de Verificación Offline contra Vectores Áureos (Sin GUI / CLI Puro)
 # ============================================================================
 add_executable(GoldenParityTest
     Tests/GoldenParityTest.cpp
-    ${AXIONIK_DSP_SOURCES}
 )
 
-axionik_dsp_configure(GoldenParityTest)
 target_include_directories(GoldenParityTest PRIVATE Tests)
 
 if(MSVC)
@@ -206,9 +260,7 @@ if(MSVC)
 endif()
 
 target_link_libraries(GoldenParityTest PRIVATE
-    ABDShared::DspCore
-    ABDShared::SynthCore
-    ABDShared::DspEffects
+    abdaxionikvs_core_pure
 )
 
 # ============================================================================
@@ -216,10 +268,8 @@ target_link_libraries(GoldenParityTest PRIVATE
 # ============================================================================
 add_executable(DspEngineFacadeTests
     Tests/DspEngineFacadeTests.cpp
-    ${AXIONIK_DSP_SOURCES}
 )
 
-axionik_dsp_configure(DspEngineFacadeTests)
 target_include_directories(DspEngineFacadeTests PRIVATE Tests)
 
 if(MSVC)
@@ -227,10 +277,49 @@ if(MSVC)
 endif()
 
 target_link_libraries(DspEngineFacadeTests PRIVATE
+    abdaxionikvs_core_pure
+)
+
+# ============================================================================
+# 7a. Pruebas Puras C++20 del Núcleo Desacoplado (0 JUCE: Full & Embedded)
+# ============================================================================
+add_executable(ABDAxionikVS_CorePureSmokeTest
+    Tests/TestSynthEngineCorePure.cpp
+)
+
+target_link_libraries(ABDAxionikVS_CorePureSmokeTest PRIVATE
+    abdaxionikvs_core_pure
+)
+
+if(MSVC)
+    target_link_options(ABDAxionikVS_CorePureSmokeTest PRIVATE "/STACK:8388608")
+endif()
+
+add_executable(ABDAxionikVS_CoreEmbeddedTest
+    Tests/TestSynthEngineCorePure.cpp
+    ${AXIONIK_DSP_SOURCES}
+)
+
+axionik_dsp_configure(ABDAxionikVS_CoreEmbeddedTest)
+target_compile_definitions(ABDAxionikVS_CoreEmbeddedTest PRIVATE
+    ABD_EMBEDDED_FLOAT32=1
+    ABD_EMBEDDED_STATIC=1
+    ABDAXIONIKVS_FX_PROFILE=0
+    NEURON_MAX_SYNTH_VOICES=4
+    AXIONIK_MAX_EXPANDED_VOICES=1
+    AXIONIK_MAX_EXPANDED_PARTIALS=64
+    ABDAXIONIKVS_DISABLE_SCOPE=1
+)
+
+target_link_libraries(ABDAxionikVS_CoreEmbeddedTest PRIVATE
     ABDShared::DspCore
     ABDShared::SynthCore
     ABDShared::DspEffects
 )
+
+if(MSVC)
+    target_link_options(ABDAxionikVS_CoreEmbeddedTest PRIVATE "/STACK:8388608")
+endif()
 
 # ============================================================================
 # 7b. Gestos de automatización del procesador (consola, sin host ni GUI)
@@ -249,10 +338,7 @@ target_sources(ParameterGestureTests PRIVATE
     Source/PluginProcessor.cpp
     # createEditor() instancia el editor: se enlaza para no dejar el símbolo suelto.
     Source/PluginEditor.cpp
-    ${AXIONIK_DSP_SOURCES}
 )
-
-axionik_dsp_configure(ParameterGestureTests)
 
 # El procesador construye tablas grandes; sin esto el arranque revienta la pila
 # (0xC00000FD), igual que en DspEngineFacadeTests y GoldenParityTest.
@@ -275,17 +361,15 @@ target_compile_definitions(ParameterGestureTests PRIVATE
 )
 
 target_link_libraries(ParameterGestureTests PRIVATE
+    abdaxionikvs_core_pure
     juce::juce_audio_utils
     juce::juce_audio_processors
     juce::juce_gui_extra
-    ABDShared::DspCore
-    ABDShared::SynthCore
-    ABDShared::DspEffects
     ABDShared::WebView2Bridge
 )
 
 # ============================================================================
-# 8. Suite CTest (DspEngineFacadeTests + GoldenParityTest --zones / --matrix)
+# 8. Suite CTest (DspEngineFacadeTests + GoldenParityTest + CorePure/Embedded)
 # ============================================================================
 enable_testing()
 
@@ -310,5 +394,17 @@ add_test(
 add_test(
     NAME ParameterGestureTests
     COMMAND $<TARGET_FILE:ParameterGestureTests>
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+add_test(
+    NAME ABDAxionikVS_CorePureSmokeTest
+    COMMAND $<TARGET_FILE:ABDAxionikVS_CorePureSmokeTest>
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+add_test(
+    NAME ABDAxionikVS_CoreEmbeddedTest
+    COMMAND $<TARGET_FILE:ABDAxionikVS_CoreEmbeddedTest>
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
 )

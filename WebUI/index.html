@@ -14,9 +14,17 @@
         height: 100%;
         overflow: hidden;
       }
+      .abd-boot-splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--color-bg-base,Canvas);color:var(--color-text-main,CanvasText);font-family:var(--font-mono,monospace);z-index:99999;user-select:none}
+      .abd-boot-splash__title{font-size:14px;font-weight:700;letter-spacing:.16em;opacity:.92}
+      .abd-boot-splash__label{font-size:10px;letter-spacing:.08em;opacity:.6}
+      body.is-ready .abd-boot-splash{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease-out,visibility .2s ease-out}
     </style>
   </head>
   <body class="theme-ms2000 skin-ms2000" data-theme="ms2000">
+    <div id="abd-boot-splash" class="abd-boot-splash" aria-live="polite">
+      <span class="abd-boot-splash__title">ABDAxionikVS</span>
+      <span class="abd-boot-splash__label">Loading...</span>
+    </div>
     <div id="app" class="app-shell"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

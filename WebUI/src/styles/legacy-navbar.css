@@ -1,0 +1,162 @@
+/* ABDAxionikVS - Legacy Navbar HUD and engine mode pill (remove when TS migrates) */
+
+/* ── Navbar HUD Slots & Responsive Layout ──────────────── */
+.navbar-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-panel-bg);
+  border-bottom: 1px solid var(--color-panel-border);
+  flex-shrink: 0;
+}
+
+.navbar.abd-synth-navbar {
+  gap: 8px;
+  padding: 0 var(--space-3, 10px);
+}
+
+.navbar.abd-synth-navbar .nav-left {
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.navbar.abd-synth-navbar .nav-menu-trigger {
+  padding: 4px 7px;
+  white-space: nowrap;
+}
+
+.navbar.abd-synth-navbar .nav-center {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.navbar.abd-synth-navbar .nav-right {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.nav-hud-left,
+.nav-hud-center,
+.nav-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.nav-hud-center .preset-slot-tag {
+  margin-right: 0;
+  padding: 3px 10px;
+  font-size: 11px;
+  max-width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ── Engine Mode Selector Pill in Header (CLASSIC | PLUS | EXTENDED) ── */
+.nav-hud-center .hud-mode-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  font-size: 10px;
+  flex-shrink: 0;
+  background: var(--color-panel-surface);
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-md);
+}
+
+.hud-mode-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.hud-mode-btn.active {
+  background: var(--color-accent);
+  color: var(--color-bg-base);
+  border-color: var(--color-accent);
+}
+
+.hud-mode-btn.is-conditioned-disabled,
+.hud-mode-btn:disabled {
+  opacity: 0.38;
+  filter: grayscale(0.6);
+  cursor: not-allowed;
+  border-style: dashed;
+  border-color: var(--color-panel-border-dim);
+}
+
+.nav-hud-center #hud-preset-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-hud-right .hud-pill {
+  padding: 3px 8px;
+  font-size: 11px;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.nav-hud-right .btn-hud-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  min-height: 28px;
+  padding: 2px 9px;
+  font-size: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.neuron-logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 2px;
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-panel-surface);
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+}
+
+.hud-label {
+  color: var(--color-text-muted);
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.hud-value {
+  color: var(--color-text-main);
+  font-weight: 700;
+}

@@ -31,8 +31,14 @@
 
 namespace abd::axionik::extended {
 
-inline constexpr size_t kMaxExpandedVoices   = 16;
-inline constexpr size_t kMaxPartialsPerVoice = 512;
+#ifndef AXIONIK_MAX_EXPANDED_VOICES
+#define AXIONIK_MAX_EXPANDED_VOICES 16
+#endif
+#ifndef AXIONIK_MAX_EXPANDED_PARTIALS
+#define AXIONIK_MAX_EXPANDED_PARTIALS 512
+#endif
+inline constexpr size_t kMaxExpandedVoices   = AXIONIK_MAX_EXPANDED_VOICES;
+inline constexpr size_t kMaxPartialsPerVoice = AXIONIK_MAX_EXPANDED_PARTIALS;
 inline constexpr float  kTwoPi               = 6.28318530717958647692f;
 // Fase loop-1: synth spectral-frame clock (frames/sec at rateScale 1).
 inline constexpr float  kExpandedFramesPerSec = 8.0f;

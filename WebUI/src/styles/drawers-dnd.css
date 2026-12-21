@@ -1,0 +1,177 @@
+/* ABDAxionikVS - Drag and drop, side drawer, toasts and form controls */
+
+/* ── Drag & Drop Overlay and Target Highlights ───────────── */
+.drag-hover-zone {
+  border-color: var(--color-accent) !important;
+  box-shadow: 0 0 16px var(--color-accent-dim) !important;
+  outline: 2px dashed var(--color-accent) !important;
+  outline-offset: -4px !important;
+  position: relative;
+}
+
+.drag-hover-zone::after {
+  content: 'DROP MODEL HERE';
+  position: absolute;
+  inset: 0;
+  background: var(--color-panel-bg);
+  opacity: 0.92;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent);
+  font-weight: 800;
+  font-size: var(--text-lg);
+  letter-spacing: 1px;
+  border-radius: var(--radius-chassis);
+  pointer-events: none;
+  z-index: 100;
+}
+
+.hud-toast {
+  position: fixed;
+  bottom: 170px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-panel-surface-elevated);
+  border: 1px solid var(--color-accent);
+  color: var(--color-text-main);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  box-shadow: var(--shadow-elevation-3, 0 4px 20px rgba(0, 0, 0, 0.7));
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-normal, 0.25s ease), transform var(--transition-normal, 0.25s ease);
+}
+
+.hud-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-6px);
+}
+
+/* ── Universal Side Drawer (Slide from Right, 50% available screen) ── */
+.drawer-backdrop {
+  position: fixed;
+  top: var(--navbar-height, 44px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 130;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast, 0.22s ease-out);
+}
+
+.drawer-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drawer-container,
+.bank-drawer-panel {
+  position: fixed;
+  top: var(--navbar-height, 44px);
+  right: 0;
+  bottom: 0;
+  width: 50vw;
+  min-width: 460px;
+  max-width: 90vw;
+  background: var(--color-panel-bg);
+  border-left: 2px solid var(--color-panel-border-strong);
+  box-shadow: var(--shadow-elevation-3, -10px 0 35px rgba(0, 0, 0, 0.75));
+  z-index: 140;
+  transform: translateX(100%);
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.drawer-container.is-open,
+.bank-drawer-panel.is-open {
+  transform: translateX(0);
+}
+
+.drawer-container.is-closed,
+.bank-drawer-panel.is-closed {
+  transform: translateX(100%);
+}
+
+.bank-drawer-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* ── Global Drawer Scroll & Anti-Overlap Protection ── */
+.drawer-container > *,
+.drawer-custom-view {
+  min-height: 0;
+}
+
+.drawer-container .drawer-body,
+.drawer-container .drawer-scrollable-content,
+.drawer-container .drawer-scroll-body,
+.drawer-container .ax-calib-content {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.drawer-container .drawer-body > *,
+.drawer-container .drawer-scrollable-content > *,
+.drawer-container .drawer-scroll-body > *,
+.drawer-container .ax-calib-content > *,
+.drawer-container .synth-panel-card,
+.drawer-container .hw-dump-section,
+.drawer-container .ax-calib-group,
+.drawer-container .ax-calib-card {
+  flex-shrink: 0;
+}
+/* ── Form Controls & Select Elements (Theme-aware & accessible) ── */
+select,
+.abd-select__field,
+.abd-select {
+  background-color: var(--color-panel-surface-elevated);
+  color: var(--color-text-main);
+  border: 1px solid var(--color-panel-border, rgba(0, 195, 255, 0.2));
+  border-radius: var(--radius-sm, 4px);
+  padding: 4px 8px;
+  font-family: inherit;
+  font-size: var(--text-xs, 11px);
+  cursor: pointer;
+  outline: none;
+  box-sizing: border-box;
+}
+
+select:focus,
+.abd-select__field:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+select option {
+  background-color: var(--color-panel-surface-elevated);
+  color: var(--color-text-main);
+  padding: 6px 10px;
+}
+
+[data-theme="audiolab-light"] select,
+[data-theme="audiolab-light"] .abd-select__field,
+[data-theme="audiolab-light"] select option,
+[data-theme="light"] select,
+[data-theme="light"] .abd-select__field,
+[data-theme="light"] select option {
+  background-color: var(--color-panel-surface-elevated);
+  color: var(--color-text-main);
+}

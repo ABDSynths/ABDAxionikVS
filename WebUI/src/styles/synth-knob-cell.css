@@ -1,0 +1,65 @@
+/* ABDAxionikVS - Canonical synth knob cell, silver pills and stick mount */
+
+/* ── Canonical Unified Synth Knob Cell (DRY across all panels & drawers) ── */
+.synth-knob-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.synth-knob-cell .abd-knob__label {
+  display: none;
+}
+
+.synth-knob-num {
+  font-size: 9px;
+  font-family: var(--font-mono, monospace);
+  color: var(--color-accent);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.synth-knob-title {
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.silver-pills-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  justify-content: space-between;
+}
+
+.silver-pills-stack .btn {
+  font-size: 8px;
+  padding: 2px 2px;
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+#silver-stick-mount {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+#silver-stick-mount>.trajectory-stick-card {
+  width: 100%;
+  height: 100%;
+  justify-content: space-between;
+}
