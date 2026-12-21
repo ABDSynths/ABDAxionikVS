@@ -38,15 +38,15 @@
   justify-content: center;
   gap: 6px;
   background: var(--color-panel-surface);
-  border: 1px solid var(--color-panel-border, rgba(255, 255, 255, 0.1));
+  border: 1px solid var(--color-panel-border);
   border-radius: var(--radius-sm, 6px);
   padding: 4px 6px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 5px rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text-main) 8%, transparent), 0 2px 5px color-mix(in srgb, var(--color-shadow, currentColor) 30%, transparent);
   transition: border-color 0.15s ease;
 }
 
 .shaper-wheel-bezel:hover {
-  border-color: var(--color-accent-dim, rgba(0, 195, 255, 0.3));
+  border-color: var(--color-accent-dim);
 }
 
 .shaper-wheel-labels {
@@ -68,7 +68,7 @@
 
 .shaper-label-primary.active-mode {
   color: var(--color-accent);
-  text-shadow: 0 0 6px var(--color-accent-dim, rgba(0, 195, 255, 0.4));
+  text-shadow: 0 0 6px var(--color-accent-dim);
 }
 
 .shaper-sub-pill {
@@ -77,14 +77,14 @@
   border-radius: var(--radius-xs, 3px);
   font-weight: 600;
   text-transform: uppercase;
-  background: var(--color-panel-surface-elevated, rgba(255, 255, 255, 0.04));
+  background: var(--color-panel-surface-elevated);
   color: var(--color-text-muted);
-  border: 1px solid var(--color-panel-border-dim, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--color-panel-border-dim);
   transition: all 0.15s ease;
 }
 
 .shaper-sub-pill.active-mode {
-  background: var(--color-accent-dim, rgba(0, 195, 255, 0.15));
+  background: var(--color-accent-dim);
   color: var(--color-accent);
   border-color: var(--color-accent);
   font-weight: 700;

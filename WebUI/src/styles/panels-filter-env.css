@@ -27,8 +27,8 @@
   align-items: flex-start;
   text-align: left;
   padding: 8px 10px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--color-text-main) 3%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text-main) 8%, transparent);
   border-radius: var(--radius-sm, 4px);
   color: var(--color-text-main);
   cursor: pointer;
@@ -36,12 +36,12 @@
 }
 
 .env-dest-card-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--color-text-main) 8%, transparent);
+  border-color: color-mix(in srgb, var(--color-text-main) 20%, transparent);
 }
 
 .env-dest-card-btn.active {
-  background: rgba(0, 195, 255, 0.18);
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
   border-color: var(--color-accent);
-  box-shadow: 0 0 8px rgba(0, 195, 255, 0.3);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent) 30%, transparent);
 }

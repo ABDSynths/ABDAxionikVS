@@ -159,7 +159,7 @@
 .btn-card-action[data-action="delete-preset"] {
   background: transparent;
   color: var(--color-danger);
-  border: 1px solid rgba(255, 68, 68, 0.3);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent);
   padding: 2px 6px;
   font-size: 10px;
   border-radius: var(--radius-sm, 3px);
@@ -167,7 +167,7 @@
   transition: all var(--transition-fast, 0.15s ease);
 }
 .btn-card-action[data-action="delete-preset"]:hover {
-  background: rgba(255, 68, 68, 0.15);
+  background: color-mix(in srgb, var(--color-danger) 15%, transparent);
   border-color: var(--color-danger);
   color: color-mix(in srgb, var(--color-danger) 72%, white);
 }
