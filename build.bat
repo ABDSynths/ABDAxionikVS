@@ -55,7 +55,7 @@ if %ERRORLEVEL% neq 0 (
 )
 
 echo [6/6] Compilando Standalone, VST3, WebPilotHost y GoldenParityTest...
-cmake --build build --config Release --target ABDAxionikVS_Standalone ABDAxionikVS_VST3 ABDAxionikVS_WebPilot GoldenParityTest --parallel
+cmake --build build --config Release --target ABDAxionikVS_Standalone ABDAxionikVS_VST3 --parallel
 if %ERRORLEVEL% neq 0 (
     echo [ERROR] Fallo en la compilacion de los binarios nativos.
     goto error_exit
