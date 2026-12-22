@@ -65,6 +65,22 @@ abd_add_synth_plugin(
     AU_SUBTYPE_CODE "AXVS"
 )
 
+set(AX_ROM_BANK_SIDECAR "${AX_ROOT}/Roland_D50.abdbank")
+if(NOT EXISTS "${AX_ROM_BANK_SIDECAR}")
+    set(AX_ROM_BANK_SIDECAR "${AX_ROOT}/Tests/fixtures/Roland_D50.abdbank")
+endif()
+if(EXISTS "${AX_ROM_BANK_SIDECAR}")
+    foreach(_tgt IN ITEMS ABDAxionikVS_Standalone ABDAxionikVS_VST3 ABDAxionikVS_CLAP)
+        if(TARGET ${_tgt})
+            add_custom_command(TARGET ${_tgt} POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${_tgt}>/FactoryBanks/ABDAxionikVS"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different "${AX_ROM_BANK_SIDECAR}" "$<TARGET_FILE_DIR:${_tgt}>/FactoryBanks/ABDAxionikVS/Roland_D50.abdbank"
+                COMMENT "Staging Roland_D50.abdbank sidecar seed next to ${_tgt}"
+            )
+        endif()
+    endforeach()
+endif()
+
 if(WIN32 AND TARGET ABDAxionikVS_Standalone AND EXISTS "${AX_ROOT}/Assets/icons/abdaxionikvs.rc")
     target_sources(ABDAxionikVS_Standalone PRIVATE "${AX_ROOT}/Assets/icons/abdaxionikvs.rc")
 endif()
