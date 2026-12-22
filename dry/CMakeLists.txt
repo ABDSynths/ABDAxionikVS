@@ -59,7 +59,12 @@ abd_add_synth_plugin(
     WEBUI_SOURCE_DIR "${AX_ROOT}/WebUI"
     BUNDLE_IDENTIFIER "com.abdsynths.abdaxionikvs"
     BUNDLE_VERSION "1.0.0"
+    VST3_TUID "414244534158494F0000000000000007"
     AU_MANUFACTURER_NAME "ABD Synths"
     AU_MANUFACTURER_CODE "ABDS"
     AU_SUBTYPE_CODE "AXVS"
 )
+
+if(WIN32 AND TARGET ABDAxionikVS_Standalone AND EXISTS "${AX_ROOT}/Assets/icons/abdaxionikvs.rc")
+    target_sources(ABDAxionikVS_Standalone PRIVATE "${AX_ROOT}/Assets/icons/abdaxionikvs.rc")
+endif()
