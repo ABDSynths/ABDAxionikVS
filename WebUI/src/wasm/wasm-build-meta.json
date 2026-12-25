@@ -3,6 +3,6 @@
   "productId": "abdaxionikvs",
   "wasmFile": "WebUI/src/wasm/abdaxionikvs_dsp.wasm",
   "wasmSha256": "f9d8272a6896c424971b04367082935cf29951aab66c178d60c543bb348c092f",
-  "dspSourcesSha256": "110a36f09a46d1fcfcec4dcee5ff2f9d6f1141dde8bac9ed2b605fa7eb0093b6",
-  "sharedCommit": "49ac04b1"
+  "dspSourcesSha256": "650280b6378eba70b9cd2f23271701f4ed677e853eb53afd2bad29e7343fe483",
+  "sharedCommit": "eec85a43"
 }
