@@ -1,7 +1,15 @@
-// ─────────────────────────────────────────────────────────
-// ABDAxionikVS — main.ts (fachada)
-// Frontend WebUI entry point.
-// Coordina los submódulos de src/app/*.
-// ─────────────────────────────────────────────────────────
+// ABDAxionikVS — main.ts (fachada < 20 L, 0 #hex/rgb)
 
-export { bootstrapAxionikApp } from './app/main-app-bootstrap.js';
+import '@abdsynths/shared/styles/components/unit-kit.css';
+import './style.css';
+import { bootstrapAxionikApp } from './app/main-app-bootstrap.js';
+
+export { bootstrapAxionikApp };
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => void bootstrapAxionikApp());
+  } else {
+    void bootstrapAxionikApp();
+  }
+}

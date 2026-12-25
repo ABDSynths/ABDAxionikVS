@@ -15,9 +15,28 @@
 
 set(AXIONIK_DSP_SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/DspEngineFacade.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/DspEngineFacadeLoaders.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/DspEngineFacadePresets.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/DspEngineFacadeLayers.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/DspEngineFacadeEnvelopes.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/DspEngineFacadeSilverFxA.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/DspEngineFacadeSilverFxB.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/DspEngineFacadeProcess.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/NeuronBankAdapter.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/NeuronBankCatalog.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/NeuronBankPresets.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/Translator.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/TranslatorPart1.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/TranslatorPart2.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/TranslatorPart3.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/TranslatorPart4.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/TranslatorPart5.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/TranslatorPart6.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/TranslatorHooks.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/ParameterEngineBridge.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/ParameterEngineBridgeTables.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/ParameterEngineBridgeObserversA.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/Source/DSP/ParameterEngineBridgeObserversB.cpp"
 )
 
 # Fuentes del artefacto Resynator v2 WASM (tools/resynator-wasm). El manifiesto

@@ -5,6 +5,8 @@ import { WebBridge } from '../bridge/WebBridge.js';
 import { ParamIdx } from '../constants/paramIndices.js';
 import { PARAM_DEFINITIONS } from '../generated/parameters.gen.js';
 import { handleParamUpdate } from './paramUpdate.js';
+import type { BankDrawer } from '../ui/BankDrawer.js';
+import type { HardwareHostEvent } from '../ui/hardwareDumpsContracts.js';
 import type { ResynatorModelIdentity } from '../ui/ResynatorModelIdentity.js';
 import { findExpandedModelCatalogEntry } from '../ui/ResynatorModelIdentity.js';
 
@@ -50,7 +52,7 @@ export const bindWebBridgeEvents = (state: AppStateForEvents): void => {
       const r1Identity = state.updateResynatorModelUI(1, r1);
       const r2Identity = state.updateResynatorModelUI(2, r2);
       state.navbar.setModelName(1, `#${String(r1).padStart(3, '0')} ${r1Identity.name}`);
-      navbar?.setModelName(2, `#${String(r2).padStart(3, '0')} ${r2Identity.name}`);
+      state.navbar?.setModelName(2, `#${String(r2).padStart(3, '0')} ${r2Identity.name}`);
 
       if (Array.isArray(msg.values)) {
         state.applyAllParamsToUI(msg.values);
@@ -67,7 +69,7 @@ export const bindWebBridgeEvents = (state: AppStateForEvents): void => {
         state.navbar.setVoices(msg.activeVoices);
         state.topLcdBar?.setVoices(msg.activeVoices);
       }
-      if (typeof msg.cpuUsage === 'number') navbar.setCpuLoad(msg.cpuUsage);
+      if (typeof msg.cpuUsage === 'number') state.navbar?.setCpuLoad(msg.cpuUsage);
     } else if (msg.type === 'PARAM_UPDATE') {
       handleParamUpdate(msg.index, msg.value, state.paramUpdateCtx);
       state.topLcdBar?.onParamUpdated(msg.index, msg.value, true);
@@ -97,7 +99,7 @@ export const bindWebBridgeEvents = (state: AppStateForEvents): void => {
         );
         state.updateResynatorModelUI(rSlot, 900 + rSlot, `[EXP] ${mName}`, catalogEntry?.parameterSet);
         state.navbar?.setModelName(rSlot, `[EXP] ${mName}`);
-        dragDropHandler.showToast(
+        state.dragDropHandler?.showToast(
           adaptCount > 0
             ? `[RESYNATOR ${rSlot} V2] Loaded "${mName}" (${adaptCount} adaptations applied)`
             : `[RESYNATOR ${rSlot} V2] Loaded "${mName}"`,
@@ -105,7 +107,7 @@ export const bindWebBridgeEvents = (state: AppStateForEvents): void => {
         );
       } else {
         const errText = String(msg.firstError || 'Preflight rejected model');
-        dragDropHandler.showToast(`[PREFLIGHT BLOCKED R${rSlot}] ${errText}`, 4800);
+        state.dragDropHandler?.showToast(`[PREFLIGHT BLOCKED R${rSlot}] ${errText}`, 4800);
       }
     } else if (msg.type === 'MIDI_LEARN_STATE') {
       state.midiLearnStore.syncFromHost(msg as any);

@@ -16,3 +16,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # La definición del target vive en dry/CMakeLists.txt.
 # ============================================================
 include("${CMAKE_CURRENT_LIST_DIR}/dry/CMakeLists.txt")
+
+add_executable(ABDAxionikVS_DrySmoke
+    "${CMAKE_CURRENT_LIST_DIR}/Tests/ABDAxionikVS_DrySmoke.cpp"
+)
+target_link_libraries(ABDAxionikVS_DrySmoke PRIVATE abdaxionikvs_engine)
+enable_testing()
+add_test(NAME ABDAxionikVS_DrySmoke COMMAND ABDAxionikVS_DrySmoke)

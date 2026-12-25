@@ -48,3 +48,9 @@ eval-cdp-project/
 
 # Local instrument database (349 MB, machine-specific, rebuildable).
 AxionikDB/
+
+# Build & local tool caches
+build*/
+.codebase-memory/
+__pycache__/
+*.pyc

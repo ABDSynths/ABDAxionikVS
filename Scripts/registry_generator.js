@@ -729,6 +729,14 @@ for (const art of ARTEFACTOS) {
 // Debe cubrir exactamente los 445 índices del enum ParamID (sin faltantes,
 // sin sobrantes, sin valores discrepantes ni duplicados).
 // =========================================================================
+function readExpandedParamIndices(headerPath) {
+  const raw = fs.readFileSync(headerPath, 'utf8');
+  return raw.replace(/^\s*#include\s+"(ParamIndices\/[^"]+)"\s*$/gm, (_, rel) => {
+    const subPath = path.join(path.dirname(headerPath), rel);
+    return fs.existsSync(subPath) ? fs.readFileSync(subPath, 'utf8') : '';
+  });
+}
+
 function verifyParamIdxHeader() {
   const errors = [];
   const headerPath = path.join(rootDir, 'Source', 'DSP', 'AxionikParamIndices.h');
@@ -741,7 +749,7 @@ function verifyParamIdxHeader() {
   const enumBlock = (reg.match(/enum class ParamID[\s\S]*?\n};/) || [''])[0];
   const params = [...enumBlock.matchAll(/([A-Za-z0-9_]+) = (\d+)/g)].map(m => ({ name: m[1], val: +m[2] }));
 
-  const hdr = fs.readFileSync(headerPath, 'utf8');
+  const hdr = readExpandedParamIndices(headerPath);
   const entries = [...hdr.matchAll(/uint32_t\s+([A-Za-z0-9_]+)\s*=\s*(\d+)\s*;/g)].map(m => ({ name: m[1], val: +m[2] }));
   const byName = new Map(entries.map(e => [e.name, e.val]));
 
@@ -785,8 +793,9 @@ function verifySlotIdxHeader() {
     if (s >= 0) slotToKey.set(s, c[iKey]);
   }
 
-  const hdr = fs.readFileSync(headerPath, 'utf8');
-  const block = (hdr.match(/namespace SlotIdx \{[\s\S]*?\} \/\/ namespace SlotIdx/) || [''])[0];
+  const hdr = readExpandedParamIndices(headerPath);
+  const blocks = [...hdr.matchAll(/namespace (?:abd::axionik::)?SlotIdx \{[\s\S]*?\} \/\/ namespace (?:abd::axionik::)?SlotIdx/g)].map(m => m[0]);
+  const block = blocks.join('\n');
   const entries = [...block.matchAll(/inline constexpr size_t\s+([A-Za-z0-9_]+)\s*=\s*(\d+)\s*;/g)]
     .map(m => ({ name: m[1], val: +m[2] }));
   const bySlot = new Map(entries.map(e => [e.val, e.name]));

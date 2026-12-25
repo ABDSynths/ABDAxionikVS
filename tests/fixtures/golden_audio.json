@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "engineId": "abdaxionikvs",
+  "rmsL": 0.02403974,
+  "rmsR": 0.02403974,
+  "peakL": 0.15634221,
+  "peakR": 0.15634221,
+  "dcL": 0.00005893,
+  "dcR": 0.00005893,
+  "lowBandRms": 0.00130425,
+  "midBandRms": 0.00533225,
+  "highBandRms": 0.01911933,
+  "zeroCrossRate": 0.40844444,
+  "nanInfCount": 0
+}
