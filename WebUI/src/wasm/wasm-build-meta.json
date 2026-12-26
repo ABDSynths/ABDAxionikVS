@@ -4,5 +4,5 @@
   "wasmFile": "WebUI/src/wasm/abdaxionikvs_dsp.wasm",
   "wasmSha256": "f9d8272a6896c424971b04367082935cf29951aab66c178d60c543bb348c092f",
   "dspSourcesSha256": "650280b6378eba70b9cd2f23271701f4ed677e853eb53afd2bad29e7343fe483",
-  "sharedCommit": "eec85a43"
+  "sharedCommit": "9b622e11"
 }
