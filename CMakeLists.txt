@@ -21,5 +21,12 @@ add_executable(ABDAxionikVS_DrySmoke
     "${CMAKE_CURRENT_LIST_DIR}/Tests/ABDAxionikVS_DrySmoke.cpp"
 )
 target_link_libraries(ABDAxionikVS_DrySmoke PRIVATE abdaxionikvs_engine)
+
+add_executable(ABDAxionikVS_CorePureTests
+    "${CMAKE_CURRENT_LIST_DIR}/Tests/TestSynthEngineCorePure.cpp"
+)
+target_link_libraries(ABDAxionikVS_CorePureTests PRIVATE abdaxionikvs_engine ABDShared::DspCore ABDShared::SynthCore)
+
 enable_testing()
 add_test(NAME ABDAxionikVS_DrySmoke COMMAND ABDAxionikVS_DrySmoke)
+add_test(NAME ABDAxionikVS_CorePureTests COMMAND ABDAxionikVS_CorePureTests)
