@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Ni ABDShared/Code ni JUCE están vendorizados: CMake los busca fuera del
       # repo (ABDSHARED_CODE_DIR / JUCE_PATH). Se clonan en RUNNER_TEMP para no
