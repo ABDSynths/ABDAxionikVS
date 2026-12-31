@@ -22,7 +22,7 @@ jobs:
       # repo (ABDSHARED_CODE_DIR / JUCE_PATH). Se clonan en RUNNER_TEMP para no
       # ensuciar el árbol del proyecto.
       - name: Clonar ABDShared (dependencia de build)
-        run: git clone --depth 1 https://github.com/ajabadia/ABDShared.git "$env:RUNNER_TEMP/ABDShared"
+        run: git clone --depth 1 https://github.com/ABDSynths/ABDShared.git "$env:RUNNER_TEMP/ABDShared"
 
       - name: Clonar JUCE 8.0.12
         run: git clone --depth 1 --branch 8.0.12 https://github.com/juce-framework/JUCE.git "$env:RUNNER_TEMP/JUCE"

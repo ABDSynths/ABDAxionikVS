@@ -71,7 +71,7 @@ export function dispatchAction(ctx: NavbarCtx, action: string, value?: unknown):
       }
       break;
     case 'manual':
-      window.open('https://github.com/ajabadia/ABDAxionikVS/wiki', '_blank');
+      window.open('https://github.com/ABDSynths/ABDAxionikVS/wiki', '_blank');
       break;
     case 'checkForUpdates':
       break;

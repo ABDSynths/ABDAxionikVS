@@ -29,7 +29,7 @@ export function wireNavbar(ctx: NavbarCtx): void {
       appName: t('navbar.aboutTitle'),
       subtitle: t('navbar.aboutSubtitle'),
       version: '1.0.0',
-      repo: 'ajabadia/ABDAxionikVS',
+      repo: 'ABDSynths/ABDAxionikVS',
       buildInfo: t('navbar.aboutBuildInfo'),
       author: t('navbar.aboutAuthor'),
       copyright: t('navbar.aboutCopyright'),

@@ -42,7 +42,7 @@ export function createAxionikNavBarHost({
     appName: t('navbar.aboutTitle'),
     subtitle: t('navbar.aboutSubtitle'),
     version: '1.0.0',
-    repo: 'ajabadia/ABDAxionikVS',
+    repo: 'ABDSynths/ABDAxionikVS',
     buildInfo: t('navbar.aboutBuildInfo'),
     author: t('navbar.aboutAuthor'),
     copyright: t('navbar.aboutCopyright'),
@@ -93,7 +93,7 @@ export function createAxionikNavBarHost({
       panic: () => onPanic?.(),
     },
     onAction: (action) => {
-      if (action === 'manual') window.open('https://github.com/ajabadia/ABDAxionikVS/wiki', '_blank');
+      if (action === 'manual') window.open('https://github.com/ABDSynths/ABDAxionikVS/wiki', '_blank');
     },
   });
 
